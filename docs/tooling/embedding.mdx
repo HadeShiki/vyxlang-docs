@@ -1,0 +1,159 @@
+---
+title: Embedding and native modules
+description: Embed the Vyx VM in C or C++ hosts with the embedding API, register native functions, and load native module libraries.
+---
+
+# Embedding and native modules
+
+There are two ways for native code and Vyx to meet:
+
+- **Embedding API**: a C or C++ host embeds a Vyx state, compiles and runs Vyx source, registers C callbacks, and calls Vyx functions.
+- **Native modules**: shared libraries export a versioned table of native functions. The VM can load such a library with `Vm::loadNativeModule(path, error)`.
+
+To call an existing C shared library from Vyx source with `extern lib`, see [Concurrency and native calls](/docs/language/concurrency-and-ffi#c-libraries-with-extern-lib). That is a language declaration compiled into the Vyx program, not a host embedding API.
+
+## Build and link
+
+The embedding library is the CMake target `vyx-embedding` (alias `vyx::embedding`). Its public include folder is `src/runtime/include`, which contains `vyx/embedding.h` and `vyx/native_abi.h`.
+
+The repository builds two test hosts when tests are enabled:
+
+```bash
+cmake --build build/release --target vyx-embed-example vyx-embed-test
+./build/release/vyx-embed-example.exe
+```
+
+On Linux and macOS, drop `.exe` from the binary names. `src/embedding/example.c` is a complete C host program. `src/embedding/test_host.cpp` is the C++ test host. Both print `All embedding API tests PASSED` when they run correctly.
+
+A C host links `vyx::embedding` and includes `vyx/embedding.h`:
+
+```text
+#include "vyx/embedding.h"
+```
+
+## A minimal C host
+
+```text
+#include "vyx/embedding.h"
+#include <stdio.h>
+
+static VyxValue native_double(VyxState* state, int argc, VyxValue* argv, void* user_data) {
+    (void)state;
+    (void)user_data;
+    if (argc != 1) return vyx_value_nil();
+    return vyx_value_int(vyx_value_get_int(&argv[0]) * 2);
+}
+
+int main(void) {
+    VyxState* state = vyx_state_create();
+    if (!state) return 1;
+
+    if (!vyx_exec(state, "print(\"Hello from Vyx\")", "host.vyx")) {
+        printf("%s\n", vyx_state_last_error(state));
+        vyx_state_destroy(state);
+        return 1;
+    }
+
+    vyx_register_native(state, "double_it", native_double, NULL);
+    VyxValue argv[1] = { vyx_value_int(21) };
+    VyxValue out = vyx_value_nil();
+    if (vyx_call(state, "double_it", 1, argv, &out)) {
+        printf("%lld\n", vyx_value_get_int(&out));
+    }
+
+    vyx_value_release(&argv[0]);
+    vyx_value_release(&out);
+    vyx_state_destroy(state);
+    return 0;
+}
+```
+
+## API overview
+
+| Area | Functions | Notes |
+| --- | --- | --- |
+| State | `vyx_state_create`, `vyx_state_create_with_mode`, `vyx_state_destroy`, `vyx_state_last_error` | A state holds one VM and its last error message. `vyx_state_create_with_mode` selects tracing or manual GC. |
+| Compile and run | `vyx_load_source`, `vyx_compile`, `vyx_run`, `vyx_exec`, `vyx_eval` | `vyx_exec` is compile and run in one call. `vyx_eval` also captures the return value of `main` in a `VyxValue`. |
+| Call Vyx | `vyx_call(state, name, argc, argv, out)` | Calls a compiled Vyx function or a registered native by name. |
+| Register natives | `vyx_register_native(state, name, fn, user_data)` | `fn` has type `VyxNativeFn` and receives the arguments and `user_data`. |
+| Values | `vyx_value_nil`, `vyx_value_bool`, `vyx_value_int`, `vyx_value_double`, `vyx_value_string` | Creation helpers return `VyxValue` by value. |
+| Inspect values | `vyx_value_type`, `vyx_value_is_nil`, `vyx_value_get_bool`, `vyx_value_get_int`, `vyx_value_get_double`, `vyx_value_get_string`, `vyx_value_get_array_len` | `VyxValueType` tags are `VYX_NIL`, `VYX_BOOL`, `VYX_INT`, `VYX_DOUBLE`, `VYX_STRING`, `VYX_ARRAY`, `VYX_DICT`, and `VYX_CLOSURE`. |
+| Release values | `vyx_value_release` | Every `VyxValue` received from the API is owned by the caller. Strings allocate a copy that release frees; release for primitives is a no-op. |
+| Convenience accessors | `vyx_str`, `vyx_int`, `vyx_num`, `vyx_bool` | Pointers stay valid until the next API call on the state. |
+
+`vyx_load_source` and `vyx_compile` take one source string. `filename` is used only for diagnostics, and the embedding API does not resolve `import` statements. Compile a self-contained program, or load a program whose imports are already merged.
+
+`VyxError` is defined in `vyx/embedding.h` for structured error codes, but the current API reports failures through return value `0` and the string from `vyx_state_last_error`. Each state is for one thread and is not thread-safe; do not share a state across threads without external synchronization.
+
+## Native modules
+
+A native module is a shared library that exports one init symbol:
+
+```text
+vyx_native_module_get_table
+```
+
+The symbol has type `VyxNativeModuleInit`:
+
+```text
+const VyxNativeModuleTable* (*)(uint32_t vm_abi_version)
+```
+
+It receives the VM's ABI version and returns a pointer to a static `VyxNativeModuleTable`, or `NULL` when the version does not match. The current ABI version is `VYX_NATIVE_ABI_VERSION` (`1`). The table lists entries with a name, a `VyxNativeFn`, and `user_data`.
+
+`src/runtime/include/vyx/native_abi.h` defines `VyxNativeEntry`, `VyxNativeModuleTable`, `VyxNativeModuleInit`, `VYX_NATIVE_ABI_VERSION`, and `VYX_NATIVE_INIT_SYMBOL`. `tests/native_modules/test_module.c` is the working template:
+
+```text
+#include "vyx/native_abi.h"
+
+static VyxValue native_add(VyxState* state, int argc, VyxValue* argv, void* user_data) {
+    (void)state;
+    (void)user_data;
+    VyxValue result;
+    result._slots[0] = VYX_NIL;
+    result._slots[1] = 0;
+    result._slots[2] = 0;
+    result._slots[3] = 0;
+    if (argc != 2) return result;
+    long long a = (argv[0]._slots[0] == VYX_INT) ? (long long)argv[0]._slots[1] : 0;
+    long long b = (argv[1]._slots[0] == VYX_INT) ? (long long)argv[1]._slots[1] : 0;
+    result._slots[0] = VYX_INT;
+    result._slots[1] = (uintptr_t)(a + b);
+    return result;
+}
+
+static const VyxNativeEntry kEntries[] = {
+    {"native_add", native_add, NULL},
+};
+
+static const VyxNativeModuleTable kTable = {
+    VYX_NATIVE_ABI_VERSION,
+    sizeof(kEntries) / sizeof(kEntries[0]),
+    kEntries,
+};
+
+#ifdef _WIN32
+__declspec(dllexport)
+#endif
+const VyxNativeModuleTable* vyx_native_module_get_table(uint32_t vm_abi_version) {
+    if (vm_abi_version != VYX_NATIVE_ABI_VERSION) return NULL;
+    return &kTable;
+}
+```
+
+Build the module as a shared library and make sure the header folder `src/runtime/include` is on the include path. The VM loads it through its C++ API:
+
+```text
+std::string error;
+if (!vm.loadNativeModule("path/to/test_module", error)) {
+    std::fprintf(stderr, "%s\n", error.c_str());
+}
+```
+
+Native modules are a VM-level API. Vyx source has no `import` statement for a native module yet; for calls from Vyx source, use `extern lib` declarations or register functions with the embedding API as shown above.
+
+## Related
+
+- [Concurrency and native calls](/docs/language/concurrency-and-ffi) for `extern lib` calls from Vyx source.
+- [Modules and packages](/docs/language/modules) for how normal Vyx imports resolve.
+- [Examples](/docs/examples) for runnable Vyx and C FFI snippets.

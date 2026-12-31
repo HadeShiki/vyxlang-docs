@@ -1,0 +1,131 @@
+---
+title: Editors, language server, and debugger
+description: Editor packages, vyx lsp, and vyx debug for VS Code, Neovim, Vim, Sublime Text, and JetBrains IDEs.
+---
+
+# Editors, language server, and debugger
+
+The repository ships editor support under `editor/` and two protocol servers in the CLI: `vyx lsp` for the Language Server Protocol and `vyx debug <file.vyx>` for the Debug Adapter Protocol. The `vyx` binary must be on `PATH`, or set to its full path in the editor settings.
+
+## VS Code
+
+The extension lives in `editor/vscode/vyx` (version 0.2.8, publisher `vyx`). Prebuilt packages are in that folder as `vyx-0.2.8.vsix`.
+
+Install a `.vsix` with **Extensions: Install from VSIX...** in VS Code, or build from source:
+
+```bash
+cd editor/vscode/vyx
+npm install
+npm run compile
+```
+
+Features:
+
+- Syntax highlighting, semantic tokens, bracket matching, code folding, and snippets for language constructs.
+- Diagnostics from `vyx check`, completion, hover, document symbols, signature help, go-to-definition, rename, code actions, and formatting through `vyx fmt`.
+- Smart editing: auto-closing pairs, smart semicolons on Enter, indentation, and comment continuation.
+- Commands and tasks to run, check, build, and format the current file.
+- Selfhost integration and support for `vyx.pkg` and `.vxx` files.
+
+Settings:
+
+| Setting | Meaning |
+| --- | --- |
+| `vyx.bin` | Path or name of the `vyx` CLI binary. When empty or unresolved, the extension searches local build paths such as `build/release/vyx.exe` and `./vyx.exe`. |
+| `vyx.selfhostBin` | Optional path to a selfhosted compiler binary. When set, it takes priority over `vyx.bin`. |
+| `vyx.autoCheckOnSave` | Runs `vyx check` when saving a `.vyx` file. Defaults to `true`. |
+
+The extension manifest also declares a **Vyx Debugger** launch contribution with required `program` (defaults to `${file}`), plus optional `binary` and `cwd` (defaults to `${workspaceFolder}`). In 0.2.8 the script it points to (`out/debug/vyxDebug.js`) is not included in `editor/vscode/vyx` or `vyx-0.2.8.vsix`, so this launch configuration does not start a debug session yet. Until the adapter ships, connect your debugger directly to `vyx debug <file.vyx>`; see [Debugger: `vyx debug`](#debugger-vyx-debug).
+
+## Neovim
+
+The plugin in `editor/neovim` provides filetype detection, syntax highlighting, indentation, `//` comment toggling, and build, run, and disassemble commands.
+
+With lazy.nvim:
+
+```text
+{ "HadeShiki/Vyx-Programming-Language", rtp = "editor/neovim" }
+```
+
+With packer:
+
+```text
+use { "HadeShiki/Vyx-Programming-Language", rtp = "editor/neovim" }
+```
+
+Or copy `editor/neovim/*` into your Neovim config folder. Configure the compiler path:
+
+```text
+require("vyx").setup({ vyx_path = "vyx" })
+```
+
+Commands: `:VyxBuild`, `:VyxRun`, and `:VyxDisasm`.
+
+## Vim
+
+The plugin in `editor/vim` requires Vim 8 or newer. With vim-plug:
+
+```text
+Plug 'HadeShiki/Vyx-Programming-Language', { 'rtp': 'editor/vim' }
+```
+
+Or copy `editor/vim/*` into `~/.vim/` (on Windows, `%USERPROFILE%\vimfiles\`). It provides filetype detection for `*.vyx`, syntax highlighting for keywords, types, builtins, attributes, strings, comments, numbers, and operators, indentation, and `//` comment toggling.
+
+## Sublime Text
+
+Copy `editor/sublime/*` into Sublime's `Packages/Vyx/` folder:
+
+- Windows: `%APPDATA%\Sublime Text\Packages\Vyx\`
+- macOS: `~/Library/Application Support/Sublime Text/Packages/Vyx/`
+- Linux: `~/.config/sublime-text/Packages/Vyx/`
+
+The package provides syntax highlighting, filetype detection for `*.vyx`, and a build system whose default command runs `vyx run $file`.
+
+## JetBrains IDEs
+
+The plugin in `editor/jetbrains` requires IntelliJ IDEA 2024.1 or newer (Community or Ultimate) and `vyx` on `PATH`.
+
+```bash
+cd editor/jetbrains
+./gradlew buildPlugin
+```
+
+The plugin zip is written to `build/distributions/`. Install it from **Settings → Plugins → ⚙ → Install Plugin from Disk**. It adds filetype detection, syntax highlighting through LSP semantic tokens, LSP integration (diagnostics, completion, hover, go-to-definition via `vyx lsp`), and commands to run, build, and disassemble the current file.
+
+## Language server: `vyx lsp`
+
+```bash
+vyx lsp
+```
+
+`vyx lsp` starts a JSON-RPC language server on standard input and output. It advertises server name `vyx-lsp` and version `0.2.0`, and supports:
+
+| Capability | Details |
+| --- | --- |
+| Document sync | Open, change (full text sync), and close. |
+| Diagnostics | Published as `textDocument/publishDiagnostics` after open and change, using the lexer, parser, and semantic analyzer. |
+| Completion | Trigger characters `.` and `"`; includes keywords, builtins, and symbols harvested from the document. |
+| Hover | Keyword and builtin documentation plus symbol details. |
+| Go to definition | Finds `fn`, `struct`, `enum`, `let`, and `const` declarations in the document. |
+
+The server advertises only the capabilities above. Formatting, rename, signature help, and code actions are implemented by the VS Code extension through CLI commands and its own providers, not by the LSP server.
+
+## Debugger: `vyx debug`
+
+```bash
+vyx debug hello.vyx
+```
+
+`vyx debug <file.vyx>` starts a Debug Adapter Protocol server on standard input and output. It supports these DAP requests:
+
+- `initialize`, `launch` (requires `program`; optional `noRun` compiles without starting), and `disconnect`. `attach` is not supported.
+- `setBreakpoints`, `configurationDone`, `threads`, `stackTrace`, `scopes`, and `variables`.
+- Execution control: `continue`, `stepOver`, `stepInto`, `stepOut`, and `pause`.
+
+Breakpoints are currently approximate: the debug adapter maps a breakpoint line to a bytecode offset in the `main` function by line number, because per-instruction source mapping is not used by the adapter yet. Lines outside the `main` function are reported as unverified.
+
+## Related
+
+- [CLI reference](/docs/tooling/cli) for all commands.
+- [Self-hosting compiler](/docs/tooling/self-hosting) for the selfhost binary option.
+- [Modules and packages](/docs/tooling/packages) for `vyx.pkg` editing support.

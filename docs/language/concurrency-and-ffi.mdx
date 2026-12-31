@@ -187,7 +187,7 @@ On Linux or macOS, output a `.so` or `.dylib` and use that path in `extern lib`.
 
 ## Native modules
 
-For embedding hosts, the runtime also loads native module libraries that export a `VyxNativeModuleInit` symbol and a `VyxNativeModuleTable` of native functions. See `tests/native_modules/test_module.c` and `docs/EMBEDDING_API.md` in the repository for the C ABI.
+For embedding hosts, the VM can also load native module libraries that export `vyx_native_module_get_table` (type `VyxNativeModuleInit`) and return a `VyxNativeModuleTable` of native functions. See `tests/native_modules/test_module.c` for the C template and [Embedding and native modules](/docs/tooling/embedding) for the C ABI and host examples.
 
 ## Related
 

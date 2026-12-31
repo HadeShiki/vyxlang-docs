@@ -1,0 +1,174 @@
+---
+title: Packages and vyx.pkg
+description: Package layout, the vyx.pkg manifest, computed fields, hooks, the content-addressed store, import resolution, and the vyx pkg commands.
+---
+
+# Packages and vyx.pkg
+
+A Vyx package is a folder with a `vyx.pkg` manifest written in Vyx source. `vyx.pkg` declares the package name, version, dependencies, source folders, and optional hook functions. The resolver copies packages into a content-addressed store and loads their modules by package name.
+
+For a short overview of imports and module merging, see [Modules and packages](/docs/language/modules). For the full command list, see [CLI reference](/docs/tooling/cli#packages).
+
+## Package layout
+
+```text
+greeting/vyx.pkg
+greeting/src/greeting.vyx
+main.vyx
+```
+
+- `greeting/vyx.pkg` is the manifest.
+- `greeting/src/greeting.vyx` is the entry module. The resolver loads `<store>/src/<name>.vyx`, or `<store>/<name>.vyx` when the module is not under `src/`.
+- `main.vyx` imports the package with `import "greeting";`.
+
+A versioned layout is also accepted: `greeting/1.0.0/vyx.pkg` resolves when the dependency version is pinned.
+
+## Manifest fields
+
+Top-level `let` bindings declare the manifest fields:
+
+```vyx
+let name = "greeting"
+let version = "0.1.0"
+let deps = {}
+let sources = ["src"]
+```
+
+| Field | Aliases | Meaning |
+| --- | --- | --- |
+| `name` | — | Package name. Required; a manifest without a non-empty string `name` is invalid. |
+| `version` | — | Version string. Defaults to `"0.0.1"` when omitted. |
+| `deps` | `dependencies` | Dictionary of dependency name to version string. |
+| `sources` | `sourcePaths` | Array of source folders. |
+| `onResolve` | — | Optional hook function `onResolve`. |
+| `onBuild` | — | Optional hook function `onBuild`. |
+| `onCache` | — | Optional hook function `onCache`. |
+
+Hooks are top-level functions with those exact names, not `let` bindings. A manifest with syntax errors is rejected.
+
+## Computed fields
+
+Top-level bindings are evaluated in order, so later bindings can use earlier ones. Supported values include strings and string concatenation, numbers, booleans, arrays, dictionaries, unary and binary operators, and the ternary `? :` operator:
+
+```vyx
+let major = "1"
+let minor = "0"
+let name = "app"
+let version = major + "." + minor
+let deps = { "lib": "1.0.0" }
+let sources = ["src"]
+```
+
+Bindings that are not manifest fields are evaluated for their values and ignored. If a non-field binding fails to evaluate, the parser skips it. If one of the manifest fields (`name`, `version`, `deps`, `dependencies`, `sources`, `sourcePaths`) fails to evaluate, the manifest is invalid.
+
+## Hooks
+
+A manifest can define hook functions. The resolver compiles the manifest and runs the hook in a small VM:
+
+| Hook | Signature | Behavior |
+| --- | --- | --- |
+| `onResolve` | `fn onResolve(name: string, version: string): string \| bool` | Receives the package name and requested version. Returns a version string to pin or retarget the dependency, or `false` to reject it. The resolver looks up the returned version and checks that the manifest version matches. |
+| `onCache` | `fn onCache(hash: string, name: string): bool` | Runs before storing the package. Returning `false` skips storing the package in the content-addressed store; `true` stores it. |
+| `onBuild` | `fn onBuild(name: string, version: string): bool` | Runs after dependencies resolve. Returning `false` rejects the package with an `onBuild` error. |
+
+Example hook in a dependency manifest:
+
+```vyx
+let name = "pinned"
+let version = "1.0.0"
+let deps = {}
+let sources = ["src"]
+
+fn onResolve(n: string, v: string): string { return "2.0.0"; }
+```
+
+A hook that returns a value other than a string or bool is an error. A hook that fails to run, or is named in the manifest but not defined as a function, is also an error.
+
+## Import resolution
+
+The resolver checks these locations in order:
+
+1. The importing file's folder.
+2. Search paths, in this order: the working directory `.`, `packages/`, the compiler's `stdlib/` folder, then each path in `vyx.toml` `search_paths`.
+3. As a package name: manifest in a search path (`<search>/<name>/<version>/vyx.pkg` or `<search>/<name>/vyx.pkg`), resolved into the package store.
+4. Package roots: `VYX_PACKAGES_DIR` if set, then `~/.vyx/packages`, then `.vyx-store`, scanning `<root>/<name>/<version>/` and its `src/` folder.
+
+The `.vyx` extension is optional. The resolver tries the exact path first, then appends `.vyx`. A relative path such as `"./lib/helpers"` or `"../shared/util.vyx"` is resolved from the importing file's folder. A bare name such as `"greeting"` that is not a file is treated as a package name and resolved through its `vyx.pkg` manifest.
+
+Configure extra search paths in `vyx.toml`:
+
+```toml
+[vyx]
+gc_threshold = 50000
+search_paths = ["stdlib/", "lib/"]
+```
+
+## Package store
+
+- The content-addressed store lives at `.vyx-store/` in the working directory. Set `VYX_PACKAGES_DIR` to use a different folder.
+- The store key is a hash of the package name, version, and sorted dependency names and versions: `.vyx-store/<hash>/`.
+- On a cache miss, the resolver copies the package's folder into `.vyx-store/<hash>/`, runs `onCache`, resolves transitive dependencies, then runs `onBuild`.
+- A package with the same name, version, and dependency set hits the existing store entry and is not copied again.
+
+## Using a package
+
+Create the files in the layout above. `greeting/vyx.pkg`:
+
+```vyx
+let name = "greeting"
+let version = "0.1.0"
+let deps = {}
+let sources = ["src"]
+```
+
+`greeting/src/greeting.vyx`:
+
+```vyx
+fn greet(name: string): string {
+    return "Hello, " + name;
+}
+```
+
+`main.vyx`:
+
+```vyx
+import "greeting";
+
+fn main() {
+    print(greet("Vyx"));
+}
+```
+
+Run `vyx run main.vyx` from the folder that contains `greeting/`. The resolver finds `greeting/vyx.pkg`, copies the package into `.vyx-store/`, and loads the entry module. Output:
+
+```text
+Hello, Vyx
+```
+
+## Package commands
+
+```bash
+vyx pkg init
+vyx pkg add <name> [version]
+vyx pkg remove <name>
+vyx pkg list
+vyx pkg install
+vyx pkg install <url>
+```
+
+| Command | Effect |
+| --- | --- |
+| `init` | Writes a starter `vyx.pkg` in the current folder with `name = "mypackage"`, `version = "0.1.0"`, empty `deps`, and `sources = ["src"]`. |
+| `add <name> [version]` | Reads `vyx.pkg`, adds the dependency to `deps` (version defaults to `*`), and rewrites `vyx.pkg` in canonical `vyx.pkg` form. |
+| `remove <name>` | Removes the dependency from `vyx.pkg`. Fails if the dependency is not listed. |
+| `list` | Lists packages already in the store with their name, version, and hash. |
+| `install` | For each dependency with a concrete version (not `*`), checks `./<name>/vyx.pkg`, checks the version matches, and copies the package into `.vyx-store/`. Dependencies marked `*` are skipped with a message. Does not download remote packages. |
+| `install <url>` | Clones a git URL or copies a local folder into `packages/<name>/`, renames the folder to the package's declared name when needed, and stores the package in `.vyx-store/`. Only git URLs and local folders are accepted. If a matching package is already in the store, the clone is skipped. |
+
+`vyx pkg add` and `vyx pkg remove` rewrite the manifest from parsed fields, so review `vyx.pkg` after using them on a manifest with custom computed fields or hook functions. There is no central package registry in 0.0.1; packages resolve from local folders, `packages/`, the store, or git URLs installed with `vyx pkg install <url>`.
+
+## Related
+
+- [Modules and packages](/docs/language/modules) for imports, module merging, caches, and module attributes.
+- [CLI reference](/docs/tooling/cli#packages) for all package and manifest commands.
+- [Examples](/docs/examples) for sample packages under `examples/example_pkg/`.

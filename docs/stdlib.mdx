@@ -75,7 +75,7 @@ Callbacks take one element: `map(a, f)`, `filter(a, pred)`, `reduce(a, f, init)`
 | Purpose | Long names | Short aliases |
 | --- | --- | --- |
 | Read and write | `dictGet`, `dictGetOr`, `dictSet`, `dictDelete` | `dNew`, `dGet`, `dGetRaw`, `dHas`, `dSet`, `dDel` |
-| Keys and values | `dictValues`, `dictEntries`, `dictKeys`, `dictFromKeys`, `dictIsEmpty` | `dKeys`, `dVals`, `dSize`, `dEmpty`, `dEntries`, `dFromKeys` |
+| Keys and values | `dictValues`, `dictEntries`, `dictFromKeys`, `dictIsEmpty` | `dKeys`, `dVals`, `dSize`, `dEmpty`, `dEntries`, `dFromKeys` |
 | Combine and compare | `dictMerge`, `dictUpdate`, `dictClone`, `dictInvert`, `dictEquals` | `dMerge`, `dUpdate`, `dClone`, `dInvert`, `dEquals` |
 | Map over entries | `dictMap(d, f)`, `dictFilter(d, pred)`, `dictEach(d, f)` | `dMap`, `dFilter`, `dEach` |
 
@@ -132,7 +132,7 @@ The short `f*` names return booleans for write and remove. `readOr` returns the 
 | --- | --- |
 | `now()`, `millis()` | Current time in milliseconds. |
 | `seconds()` | Current time in seconds. |
-| `sleep_ms(ms)`, `sleep(ms)` | Pause for `ms` milliseconds. |
+| `sleep_ms`, `sleep` | Pause for the given number of milliseconds. |
 | `elapsed(start)`, `since(start)` | Milliseconds since a saved `now()` value. |
 
 ## `memory.vyx`

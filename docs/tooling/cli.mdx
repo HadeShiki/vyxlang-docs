@@ -84,7 +84,7 @@ vyx debug <file.vyx>
 - `lsp` starts the language server for editor support: diagnostics, completion, hover, and go-to-definition.
 - `debug <file.vyx>` starts the debug adapter (DAP) for the file.
 
-The repository also includes editor packages for VS Code, Neovim, Vim, and Sublime Text under `editor/`.
+See [Editors, language server, and debugger](/docs/tooling/editors) for setup, editor packages, and protocol details. The repository includes editor packages for VS Code, Neovim, Vim, Sublime Text, and JetBrains IDEs under `editor/`.
 
 ## Packages
 
@@ -125,7 +125,7 @@ fn onCache(hash: string, name: string): bool { return true; }
 - `onBuild` runs after dependencies resolve; `false` rejects the package.
 - `onCache` runs before storing; `false` keeps the package out of the store.
 
-The store defaults to `.vyx-store/` in the working directory. Set `VYX_PACKAGES_DIR` to use a different folder. See [Modules and packages](/docs/language/modules#packages) for the full manifest and resolution rules.
+The store defaults to `.vyx-store/` in the working directory. Set `VYX_PACKAGES_DIR` to use a different folder. See [Packages and vyx.pkg](/docs/tooling/packages) for the full manifest, hooks, store, and resolution guide, and [Modules and packages](/docs/language/modules#packages) for a short reference.
 
 ## Configuration
 
@@ -152,4 +152,4 @@ vyx run-bundle selfhost/vyxc.vxx input.vyx output.vxx
 vyx run-bundle output.vxx
 ```
 
-It compiles `.vyx` source to a `VYXB` v4 bytecode bundle with a source line table, and it compiles itself to a byte-identical fixpoint. See [Examples](/docs/examples#self-hosting) for what it supports.
+It compiles `.vyx` source to a `VYXB` v4 bytecode bundle with a source line table, and it compiles itself to a byte-identical fixpoint. See [Self-hosting compiler](/docs/tooling/self-hosting) for supported features, known gaps, and build instructions, or [Examples](/docs/examples#self-hosting) for a short workflow.

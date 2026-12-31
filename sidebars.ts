@@ -29,7 +29,13 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Tooling',
-      items: ['tooling/cli'],
+      items: [
+        'tooling/cli',
+        'tooling/packages',
+        'tooling/editors',
+        'tooling/embedding',
+        'tooling/self-hosting',
+      ],
     },
     'examples',
   ],

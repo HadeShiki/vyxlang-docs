@@ -1,0 +1,71 @@
+---
+title: Self-hosting compiler
+description: Build and use vyxc, the Vyx compiler written in Vyx, and see its supported features and known gaps.
+---
+
+# Self-hosting compiler
+
+`selfhost/vyxc.vyx` is a Vyx compiler written in Vyx. It compiles `.vyx` source directly to a `VYXB` v4 bytecode bundle with a source line table. It is a separate implementation from the C++ compiler (`vyx`) and can compile itself.
+
+## Layout
+
+The selfhost compiler is split across folders under `selfhost/src/`:
+
+| Folder | Role |
+| --- | --- |
+| `core/` | Shared context, diagnostics, and helpers. |
+| `lex/` | Lexer. |
+| `types/` | Type parsing and generic handling. |
+| `emit/` | Bytecode emission. |
+| `compile/` | Statement, expression, assignment, and program compilation. |
+| `higher/` | Higher-level constructs. |
+| `bundle/` | `VYXB` bundle writer and standalone packing. |
+
+`selfhost/vyxc.vyx` imports these modules and contains the entry point. The repository also ships a prebuilt bootstrap bundle at `selfhost/vyxc.vxx`.
+
+## Build and run
+
+Build the bootstrap bundle with the host compiler, then run it on a source file:
+
+```bash
+vyx build selfhost/vyxc.vyx -o selfhost/vyxc.vxx
+vyx run-bundle selfhost/vyxc.vxx input.vyx output.vxx
+vyx run-bundle output.vxx
+```
+
+Run these commands from the repository root so the `selfhost/src/` imports and `stdlib/` resolve. `vyxc` expects two arguments, input and output; with fewer than two it prints `usage: vyxc <input.vyx> <output.vxx>` and exits with status 1.
+
+When the output path ends in `.exe`, `vyxc` writes a temporary `.vxx` and calls `pack_standalone` to wrap it as a standalone executable. Otherwise it writes the `.vxx` bundle directly.
+
+The selfhost compiler compiles itself to a byte-identical fixpoint. Diagnostics include `file:line:column`, the source line, and a caret. Runtime errors report `file:line:column` from the line table.
+
+## Supported features
+
+The selfhost compiler supports:
+
+- Functions and closures with captured variables.
+- `try`/`catch`.
+- `let`/`const`, with assignments to `const` rejected.
+- Short-circuit `&&`/`||`, ternary `?:`, and `if`/`else`.
+- `while`, `do-while`, `for`, `for-in` over arrays, strings, and dictionaries, plus `break` and `continue`.
+- Arrays, dictionaries, strings, and `struct`/`enum` declarations including generic forms (`Box<T>`, `Maybe<T>`), default construction, field access and assignment, and enum variants.
+- Calls and `import` for relative paths and standard library modules, with path normalization and circular-import checks.
+- `map`, `filter`, `reduce`, `every`, and `some`.
+- Core built-ins and natives such as `print`, `exit`, `len`, `str*`, `dict*`, `readFile`/`writeFile`, `fs_*`, and `arg_count`/`arg_at`.
+
+Semantic checks reject undefined functions, wrong argument counts, duplicate declarations and functions, assignments to `const`, and circular imports.
+
+## Known gaps
+
+`vyx-tests.exe` runs a parity report over repository `.vyx` files in `examples/` and `tests/`, comparing the host and selfhost compilers. With 58 files checked, 51 match and 7 fail to compile with the selfhost compiler (compile-missing):
+
+- The 6 concurrency test programs under `tests/concurrency/` use `spawn`, `yield`, `chan`, or the `channel` type, which the selfhost compiler does not support yet.
+- `tests/ffi/ffi_test.vyx` uses `extern lib`, which the selfhost compiler does not support yet.
+
+Use the host compiler (`vyx`) for programs that use fibers, channels, or `extern lib` FFI. All other examples and tests in the repository currently match between the two compilers.
+
+## Related
+
+- [Examples](/docs/examples#self-hosting) for a short workflow.
+- [CLI reference](/docs/tooling/cli#self-hosted-compiler) for command details.
+- [Concurrency and native calls](/docs/language/concurrency-and-ffi) for the unsupported features.

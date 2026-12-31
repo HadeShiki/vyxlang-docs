@@ -256,4 +256,4 @@ vyx run-bundle hello.vxx
 
 Supported features include functions, closures, `try`/`catch`, `let`/`const`, short-circuit `&&`/`||`, `if`/`else`, `while`, `do-while`, `for`, `for-in`, `break`/`continue`, ternary, arrays, dictionaries, strings, structs and enums (including generic forms), imports, `map`/`filter`/`reduce`/`every`/`some`, and the core built-ins. Semantic checks reject undefined functions, wrong argument counts, duplicate declarations, assignments to `const`, and circular imports. The compiler compiles itself to a byte-identical fixpoint.
 
-Fibers (`spawn`, `yield`), channels, and `extern lib` FFI are implemented in the host compiler. The selfhost compiler does not support `extern lib` yet.
+Fibers (`spawn`, `yield`), channels, and `extern lib` FFI are implemented in the host compiler. The selfhost compiler does not support them yet; see [Self-hosting compiler](/docs/tooling/self-hosting#known-gaps) for the full list of known parity gaps.

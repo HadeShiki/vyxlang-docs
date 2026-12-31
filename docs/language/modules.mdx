@@ -215,8 +215,8 @@ vyx pkg install https://github.com/user/repo.git
 | `install` | For each dependency with a concrete version, checks `./<name>/vyx.pkg`, checks the version matches, and stores the package. Dependencies marked `*` are skipped with a message. |
 | `install <url>` | Clones a git repository into `packages/<name>/` and stores it. Only git URLs and local folders are accepted. |
 
-See the [CLI reference](/docs/tooling/cli#packages) for the full command list.
+See [Packages and vyx.pkg](/docs/tooling/packages) for the full guide to manifests, hooks, the store, and package commands, and the [CLI reference](/docs/tooling/cli#packages) for the command list.
 
 ## Native modules
 
-A native module is a shared library with a `VyxNativeModuleInit` symbol and a `VyxNativeModuleTable` of native functions. The runtime knows how to load a module from a path and register its functions with the VM. The test folder `tests/native_modules/` contains a C template. For calling C functions from Vyx source, use `extern lib` instead; see [Concurrency and native calls](/docs/language/concurrency-and-ffi#c-libraries-with-extern-lib).
+A native module is a shared library that exports `vyx_native_module_get_table` (type `VyxNativeModuleInit`) and returns a `VyxNativeModuleTable` of native functions. The VM loads it with `Vm::loadNativeModule(path, error)`. The test folder `tests/native_modules/` contains a C template. See [Embedding and native modules](/docs/tooling/embedding#native-modules) for the ABI and a full example. For calling C functions from Vyx source, use `extern lib` instead; see [Concurrency and native calls](/docs/language/concurrency-and-ffi#c-libraries-with-extern-lib).
