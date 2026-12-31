@@ -1,0 +1,138 @@
+---
+title: CLI reference
+description: Commands for running, building, checking, inspecting, formatting, debugging, and packaging Vyx programs.
+---
+
+# CLI reference
+
+`vyx` is a single executable with subcommands for running and inspecting programs. Run `vyx --help` to see the command list and `vyx --version` to see the release.
+
+## Run and build
+
+```bash
+vyx run <file.vyx> [args...]
+vyx build <file.vyx> [-o <out.vxx>]
+vyx build <file.vyx> --standalone [-o <out>]
+vyx run-bundle <file.vxx> [args...]
+```
+
+- `run` compiles and executes a source file. Extra arguments after the file are passed to the program.
+- `build` compiles the file and its imports into a `.vxx` bytecode bundle. The default output replaces `.vyx` with `.vxx`.
+- `--standalone` builds a self-contained bundle.
+- `run-bundle` runs a built `.vxx` file without the front end.
+
+The `.vxx` format carries a version number. The VM rejects a bundle with an unknown version.
+
+## Check and inspect
+
+```bash
+vyx check <file.vyx>
+vyx disasm <file.vyx|file.vxx>
+vyx stats <file.vyx>
+vyx --ast <file.vyx>
+vyx --ir <file.vyx>
+vyx --tokens <file.vyx>
+```
+
+| Command | Output |
+| --- | --- |
+| `check` | Type-checks the program and reports errors without running it. |
+| `disasm` | Prints the intermediate representation or bytecode. |
+| `stats` | Prints function, IR, bytecode, and instruction counts. |
+| `--ast` | Prints the syntax tree. |
+| `--ir` | Prints the compiler IR. |
+| `--tokens` | Prints the token stream from the lexer. |
+
+Diagnostics use `file:line:column` with the source line and a caret.
+
+## Native and LLVM output
+
+```bash
+vyx --emit-llvm <file.vyx> [-o <out.ll>]
+vyx --emit-native <file.vyx> [-o <out.exe>]
+```
+
+- `--emit-llvm` writes LLVM IR text. Without `-o` it prints to standard output.
+- `--emit-native` writes LLVM IR, compiles it with `clang`, compiles the C runtime, and links a native executable. It expects `clang` on `PATH` and the repository's `src/runtime/` folder, so run it from the repository root.
+
+See [Installation](/docs/getting-started/installation#optional-llvm-and-native-output) for the optional LLVM build.
+
+## Format and REPL
+
+```bash
+vyx fmt <file.vyx> [-o <out.vyx>]
+vyx repl
+```
+
+- `fmt` rewrites a source file with standard formatting. Pass `-o` to write the result to a different file.
+- `repl` starts an interactive session.
+
+## Language server and debugger
+
+```bash
+vyx lsp
+vyx debug <file.vyx>
+```
+
+- `lsp` starts the language server for editor support: diagnostics, completion, hover, and go-to-definition.
+- `debug <file.vyx>` starts the debug adapter (DAP) for the file.
+
+The repository also includes editor packages for VS Code, Neovim, Vim, and Sublime Text under `editor/`.
+
+## Packages
+
+```bash
+vyx pkg init
+vyx pkg add <name> [version]
+vyx pkg remove <name>
+vyx pkg list
+vyx pkg install
+vyx pkg install <url>
+```
+
+| Command | Effect |
+| --- | --- |
+| `init` | Writes a starter `vyx.pkg` in the current folder. |
+| `add <name> [version]` | Adds a dependency to `deps` in `vyx.pkg`. The version defaults to `*`. |
+| `remove <name>` | Removes a dependency from `vyx.pkg`. |
+| `list` | Lists packages in the content-addressed store at `.vyx-store/`. |
+| `install` | Copies each dependency named in `vyx.pkg` from `./<name>/` into `.vyx-store/<hash>/`. |
+| `install <url>` | Clones a git repository into `packages/<name>/` and adds it to `.vyx-store/`. |
+
+A manifest is Vyx source:
+
+```vyx
+let name = "mypackage"
+let version = "0.1.0"
+let deps = {}
+let sources = ["src"]
+```
+
+`vyx.pkg` files in the repository use the same shape, and `vyx pkg add` rewrites the manifest in this form.
+
+## Configuration
+
+`vyx.toml` in the working directory configures the runtime and module search path:
+
+```toml
+[vyx]
+gc_threshold = 50000
+search_paths = ["stdlib/", "lib/"]
+```
+
+| Key | Meaning |
+| --- | --- |
+| `gc_threshold` | Allocation count before a collection cycle starts. |
+| `search_paths` | Folders searched when resolving imports. |
+
+## Self-hosted compiler
+
+`selfhost/vyxc.vyx` is a Vyx compiler written in Vyx. Its modules live under `selfhost/src/` (`core/`, `lex/`, `types/`, `emit/`, `compile/`, `higher/`, `bundle/`). Build and run it with a host-built bundle:
+
+```bash
+vyx build selfhost/vyxc.vyx -o selfhost/vyxc.vxx
+vyx run-bundle selfhost/vyxc.vxx input.vyx output.vxx
+vyx run-bundle output.vxx
+```
+
+It compiles `.vyx` source to a `VYXB` v4 bytecode bundle with a source line table, and it compiles itself to a byte-identical fixpoint. See [Examples](/docs/examples#self-hosting) for what it supports.

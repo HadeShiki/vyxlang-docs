@@ -1,0 +1,169 @@
+---
+title: Standard library
+description: Reference for the Vyx standard library modules under stdlib/.
+---
+
+# Standard library
+
+The standard library lives in `stdlib/`. Import a module by file name:
+
+```vyx
+import "core.vyx";
+import "io.vyx";
+
+fn main() {
+    println("max(10, 20):");
+    print(max(10, 20));
+    println(strJoin(["a", "b"], "-"));
+}
+```
+
+## Built-in functions
+
+These functions are part of the language and need no import:
+
+| Function | Purpose |
+| --- | --- |
+| `print(value)` | Writes a value to standard output followed by a new line. Accepts any type. |
+| `len(value)` | Length of an array, string, or dictionary. Counts Unicode characters in strings. |
+| `exit(code)` | Stops the program with an exit code. |
+| `newArray(size)` | Creates an array with `size` empty slots. |
+| `dict()` | Creates an empty dictionary. |
+| `dictGet(d, key)`, `dictHas(d, key)`, `dictKeys(d)`, `dictLen(d)` | Read and inspect dictionaries. |
+| `readFile(path)`, `writeFile(path, text)` | Read and write text files. |
+| `readLine()`, `readInt()`, `readDouble()` | Read one value from standard input. |
+| `strLen(s)`, `strCharAt(s, i)`, `strSubstr(s, start, count)` | String length, character access, and substring. |
+| `strContains(s, part)`, `strIndexOf(s, part)`, `strSplit(s, sep)` | Search, index, and split strings. |
+| `strEqual(a, b)` | Compare two strings. |
+| `error` | Error message string inside a `catch` block. |
+
+## `core.vyx`
+
+Integer helpers, number checks, and array utilities:
+
+| Area | Functions |
+| --- | --- |
+| Min, max, clamp | `max`, `min`, `max3`, `min3`, `clamp`, `between`, `inRange`, `mid`, `avg` |
+| Number checks | `abs`, `absDiff`, `sign`, `isPositive`, `isNegative`, `isZero`, `isEven`, `isOdd`, `isPrime`, `digitCount` |
+| Number theory | `gcd`, `lcm`, `powInt`, `factorial`, `fib` |
+| Arrays | `sum`, `contains`, `indexOf`, `reverse`, `sort`, `isEmpty` |
+| Strings | `strRepeat(s, n)`, `strJoin(parts, sep)` |
+
+## `collections.vyx`
+
+Array operations for building, slicing, searching, and transforming:
+
+| Area | Functions |
+| --- | --- |
+| Add and remove | `push`, `pop`, `dropLast`, `insert`, `insertAll`, `removeAt`, `removeItem`, `init`, `tail`, `compact` |
+| Read | `first`, `head`, `last`, `at`, `atOr`, `find`, `findLast`, `lastIndexOf`, `findIndex`, `count` |
+| Slice | `slice`, `take`, `drop`, `takeWhile`, `dropWhile`, `concat`, `chunk`, `zip`, `flatten`, `rotateLeft`, `rotateRight` |
+| Transform | `map`, `filter`, `reduce`, `scan`, `flatMap`, `each`, `forEach`, `sumBy`, `partition`, `unique`, `clone` |
+| Check | `every`, `some`, `none` |
+| Build | `range`, `repeatItem`, `repeatArray`, `swap`, `join` |
+| Stats | `avgOf`, `minOf`, `maxOf` |
+
+Callbacks take one element: `map(a, f)`, `filter(a, pred)`, `reduce(a, f, init)`. The reducer `f` takes two values and returns the next accumulator.
+
+## `dict.vyx`
+
+| Purpose | Long names | Short aliases |
+| --- | --- | --- |
+| Read and write | `dictGet`, `dictGetOr`, `dictSet`, `dictDelete` | `dNew`, `dGet`, `dGetRaw`, `dHas`, `dSet`, `dDel` |
+| Keys and values | `dictValues`, `dictEntries`, `dictKeys`, `dictFromKeys`, `dictIsEmpty` | `dKeys`, `dVals`, `dSize`, `dEmpty`, `dEntries`, `dFromKeys` |
+| Combine and compare | `dictMerge`, `dictUpdate`, `dictClone`, `dictInvert`, `dictEquals` | `dMerge`, `dUpdate`, `dClone`, `dInvert`, `dEquals` |
+| Map over entries | `dictMap(d, f)`, `dictFilter(d, pred)`, `dictEach(d, f)` | `dMap`, `dFilter`, `dEach` |
+
+Entry callbacks take `(key, value)`. `dictMap` returns the new value. `dictFilter` keeps an entry when the predicate returns true.
+
+## `string.vyx`
+
+| Area | Functions |
+| --- | --- |
+| Case and trim | `upper`, `lower`, `trim`, `strip`, `trimStart`, `trimEnd`, `strTrimLeft`, `strTrimRight`, `strCapitalize`, `strTitle` |
+| Edit | `replace`, `strReplaceFirst`, `strRemove`, `strInsert`, `strDelete`, `strReverse`, `strAppend`, `strTruncate` |
+| Check | `startsWith`, `endsWith`, `strStartsWith`, `strEndsWith`, `strIsEmpty`, `strIsUpper`, `strIsLower`, `strIsDigit`, `strIsAlpha`, `strIsSpace`, `strEqualsFold` |
+| Split | `strSplit`, `chars`, `strWords`, `strLines` |
+| Slice | `strAt`, `strLeft`, `strRight`, `strTake`, `strDrop`, `strSlice`, `strBefore`, `strAfter`, `strBetween` |
+| Layout | `strCount`, `strPadLeft`, `strPadRight`, `strPadCenter`, `strRepeatChar` |
+
+Indices count Unicode characters, not bytes.
+
+## `math.vyx`
+
+| Area | Functions |
+| --- | --- |
+| Basic | `sqrt`, `pow`, `fabs`, `floor`, `ceil`, `round`, `fmod`, `square`, `cube`, `signf`, `favg` |
+| Min, max, clamp | `fmin`, `fmax`, `fmin3`, `fmax3`, `clampf`, `lerp`, `invLerp`, `hypot` |
+| Trig | `sin`, `cos`, `tan`, `deg`, `rad`, `degrees`, `radians` |
+| Geometry | `distance2D`, `distance3D`, `circleArea`, `circleLength`, `sphereVolume`, `rectArea`, `triangleArea` |
+| Constants | `pi()`, `halfPi()`, `tau()`, `euler()`, `golden()` |
+
+## `fs.vyx`
+
+| Purpose | Functions |
+| --- | --- |
+| Check | `exists`, `fExists`, `isEmptyFile` |
+| List | `list_dir`, `fList` |
+| Read | `read_file`, `fRead`, `readOr(path, fallback)` |
+| Write | `write_file`, `fWrite`, `appendFile` |
+| Copy and move | `copyFile`, `moveFile`, `remove`, `fRemove` |
+
+The short `f*` names return booleans for write and remove. `readOr` returns the fallback text when the file does not exist.
+
+## `random.vyx`
+
+| Purpose | Functions |
+| --- | --- |
+| Seed | `seed(s)` |
+| Numbers | `rand`, `randInt(min, max)`, `randRange(min, max)`, `randFloat`, `randBool`, `chance(probability)`, `rnd_int`, `rnd_double`, `rnd_bool` |
+| Pick | `pick(a)`, `choose(a)`, `shuffle(a)`, `sample(a, count)`, `pickMany(a, count)` |
+
+`pick` returns `nil` for an empty array. `shuffle` returns a new array.
+
+## `time.vyx`
+
+| Function | Purpose |
+| --- | --- |
+| `now()`, `millis()` | Current time in milliseconds. |
+| `seconds()` | Current time in seconds. |
+| `sleep_ms(ms)`, `sleep(ms)` | Pause for `ms` milliseconds. |
+| `elapsed(start)`, `since(start)` | Milliseconds since a saved `now()` value. |
+
+## `memory.vyx`
+
+| Function | Purpose |
+| --- | --- |
+| `collect()`, `collectForce()` | Request a garbage-collection cycle. |
+| `lock()`, `unlock()`, `isUnlocked()` | Pause or resume automatic collection. |
+| `verify()` | Check collector state. |
+| `allocRaw(bytes)`, `freeRaw(handle)` | Allocate and free untracked memory. |
+
+## `io.vyx`
+
+| Function | Purpose |
+| --- | --- |
+| `println(text)` | Print text. |
+| `say(text)`, `sayLn(text)` | Aliases of `println`. |
+| `blank()`, `divider()` | Print an empty line or a divider rule. |
+| `banner(text)` | Print a titled banner. |
+| `kv(key, value)` | Print a `key: value` pair. |
+| `printList(items)` | Print each element on its own line. |
+
+## `gfx.vyx`
+
+Low-level 2D and 3D graphics bindings to the C renderer:
+
+| Area | Functions |
+| --- | --- |
+| Window and loop | `gfxOpen`, `gfxCreate`, `gfxDestroy`, `gfxShouldClose`, `gfxPoll`, `gfxBeginFrame`, `gfxEndFrame`, `gfxClear`, `gfxClearRgb`, `gfxBackend`, `gfxWidth`, `gfxHeight`, `gfxLastError` |
+| Time | `gfxElapsed`, `gfxDeltaTime` |
+| Camera and scene | `gfxCamera`, `gfxCameraLookAt`, `gfxMeshCreate`, `gfxMeshCube`, `gfxMeshQuad`, `gfxMeshDestroy`, `gfxMaterialLit`, `gfxMaterialUnlit`, `gfxDraw`, `gfxSetLightDirection`, `gfxSetLightColor` |
+| 2D shapes | `gfxRect`, `gfxLine`, `gfxTri`, `gfxCircle`, `gfxRing`, `gfxDisk`, `gfxOutline`, `gfxPixel`, `gfxSquare`, `gfxHLine`, `gfxVLine` |
+| 3D shapes | `gfxCube`, `gfxShape`, `gfxShapeEx`, `gfxShapeFull`, `gfxPlane`, `gfxSphere`, `gfxCylinder`, `gfxCone`, `gfxTorus` |
+| Input | `gfxKeyDown`, `gfxKeyPressed`, `gfxMouseX`, `gfxMouseY`, `gfxMouseDeltaX`, `gfxMouseDeltaY` |
+| Output | `gfxSaveBmp(app, path)` |
+
+On Windows the renderer uses a Direct3D 11 window. Other systems use a software backend that presents through SDL2 at runtime, or runs headless with `VYX_GFX_HEADLESS=1`.
+
+`gfx_lib` is a higher-level 2D and 3D library written in Vyx on top of `gfx.vyx`. It ships as a package under `packages/gfx_lib/` and adds `Vec2`, `Vec3`, `Vec4`, `Color`, and `GfxApp` helpers. See the [Examples](/docs/examples#graphics) page.

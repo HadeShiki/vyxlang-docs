@@ -1,23 +1,447 @@
-/**
- * CSS files with the .module.css suffix will be treated as CSS modules
- * and scoped locally.
- */
-
-.heroBanner {
-  padding: 4rem 0;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
+.page {
+  --ink: #0f0f11;
+  --cream: #f4ead5;
+  --pink: #f2a8bd;
+  --muted: #b8ae99;
+  --line: rgba(244, 234, 213, 0.24);
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--ifm-font-family-base);
 }
 
-@media screen and (max-width: 996px) {
-  .heroBanner {
-    padding: 2rem;
+.hero {
+  padding: 2.25rem 0 5rem;
+}
+
+.metaRow {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-bottom: 1rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+}
+
+.metaRight {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.zigzag {
+  position: absolute;
+  right: 0;
+  bottom: -0.35rem;
+  color: var(--pink);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  transform: translateY(100%);
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 3.5rem;
+  align-items: center;
+  padding-top: 3rem;
+}
+
+.heroCopy {
+  min-width: 0;
+}
+
+.waveTop {
+  display: block;
+  margin-bottom: 0.9rem;
+  color: var(--pink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.heroTitle {
+  margin: 0;
+  color: var(--cream);
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(2.6rem, 4.4vw, 4.1rem);
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.04;
+  letter-spacing: 0.005em;
+}
+
+.heroText {
+  max-width: 34rem;
+  margin: 1.5rem 0 2rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.heroActions a:hover {
+  text-decoration: none;
+}
+
+.heroStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin: 2.5rem 0 0;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.heroStats dt {
+  color: var(--pink);
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.heroStats dd {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+
+.heroVisual {
+  min-width: 0;
+}
+
+.window {
+  border: 2px solid var(--cream);
+  background: var(--ink);
+  box-shadow: 8px 8px 0 var(--pink);
+}
+
+.windowBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 2px solid var(--cream);
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.window > pre:last-child,
+.window > .windowBar:last-child {
+  border-bottom: 0;
+}
+
+.windowBodyBar {
+  border-top: 2px solid var(--cream);
+  border-bottom: 0;
+}
+
+.windowTitle {
+  font-family: var(--ifm-heading-font-family);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.outputValue {
+  color: #a8154f;
+  font-weight: 700;
+}
+
+.windowButtons {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.windowButtons i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+}
+
+.windowButtons i:first-child {
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.windowButtons i:nth-child(2) {
+  box-shadow: inset 0 0 0 2px var(--cream), inset 0 0 0 4px var(--ink);
+  background: transparent;
+}
+
+.closeButton {
+  position: relative;
+  background:
+    linear-gradient(45deg, transparent 42%, var(--ink) 42%, var(--ink) 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--ink) 42%, var(--ink) 58%, transparent 58%),
+    var(--cream) !important;
+}
+
+.code {
+  margin: 0;
+  padding: 1.35rem 1.35rem 1.5rem;
+  overflow-x: auto;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  line-height: 1.75;
+}
+
+.code code {
+  font-family: var(--ifm-font-family-monospace);
+  white-space: pre;
+}
+
+.windowNote {
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+
+.features {
+  padding: 4.5rem 0 4rem;
+  border-top: 1px solid var(--line);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2.25rem;
+}
+
+.sectionHead h2 {
+  margin: 0;
+  color: var(--cream);
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.wave {
+  color: var(--pink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.feature {
+  border: 2px solid var(--cream);
+  background: var(--ink);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.feature:hover {
+  border-color: var(--pink);
+  box-shadow: 5px 5px 0 var(--pink);
+}
+
+.feature .windowBar {
+  border-bottom-width: 2px;
+}
+
+.featureBody {
+  padding: 1.35rem 1.25rem 1.5rem;
+}
+
+.featureIcon {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.15rem 0.45rem;
+  border: 2px solid var(--pink);
+  color: var(--pink);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.feature h3 {
+  margin: 0 0 0.6rem;
+  color: var(--cream);
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.22rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.feature p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.8;
+}
+
+.quickstart {
+  padding: 4rem 0 5rem;
+  border-top: 1px solid var(--line);
+}
+
+.quickstartGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.quickstartCopy h2 {
+  margin: 0 0 1rem;
+  color: var(--cream);
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.quickstartCopy p {
+  max-width: 30rem;
+  margin: 0 0 1.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.commands {
+  margin: 0;
+  padding: 1.35rem 1.35rem 1.5rem;
+  overflow-x: auto;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.84rem;
+  line-height: 1.95;
+}
+
+.commands code {
+  font-family: var(--ifm-font-family-monospace);
+  white-space: pre;
+}
+
+.mark {
+  padding: 2rem 0 4.5rem;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.markName {
+  margin: 0;
+  color: var(--cream);
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.4rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.markSub {
+  margin: 0.35rem 0 0.7rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+.mark .zigzag {
+  position: static;
+  display: inline-block;
+  transform: none;
+}
+
+.markRule {
+  height: 1px;
+  margin: 2rem auto;
+  background: var(--line);
+}
+
+.markTitle {
+  margin: 0 0 1rem;
+  color: var(--cream);
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.markLine {
+  margin: 0 0 1.1rem;
+  color: var(--cream);
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(0.82rem, 1.5vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 996px) {
+  .hero {
+    padding: 1.75rem 0 4rem;
+  }
+
+  .heroGrid,
+  .quickstartGrid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .heroGrid {
+    padding-top: 1rem;
+  }
+
+  .metaRight {
+    text-align: left;
+  }
+
+  .featureGrid {
+    grid-template-columns: 1fr;
   }
 }
 
-.buttons {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+@media (max-width: 560px) {
+  .heroStats {
+    gap: 1.25rem;
+  }
+
+  .window {
+    box-shadow: 5px 5px 0 var(--pink);
+  }
+
+  .code {
+    font-size: 0.7rem;
+    padding: 1rem;
+  }
+
+  .commands {
+    font-size: 0.74rem;
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature,
+  .heroActions a {
+    transition: none;
+  }
 }

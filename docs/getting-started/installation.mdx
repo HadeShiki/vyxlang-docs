@@ -1,0 +1,98 @@
+---
+title: Installation
+description: Build the Vyx compiler from source with CMake and run your first program.
+---
+
+# Installation
+
+Vyx is built from source with CMake. The core compiler and VM do not require LLVM; the LLVM backend and native output are optional.
+
+## Requirements
+
+- A C++20 compiler: MSVC/clang-cl on Windows, GCC or Clang on Linux and macOS.
+- CMake 3.20 or newer.
+- Ninja or another CMake generator.
+- Git for cloning the repository.
+- Optional: LLVM/Clang and vcpkg for LLVM output and native builds. The repository ships a vcpkg manifest for the optional native dependencies.
+
+## Build
+
+Clone the repository and configure a Release build:
+
+```bash
+git clone https://github.com/HadeShiki/Vyx-Programming-Language.git
+cd vyx
+cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/release
+```
+
+With Ninja, the compiler binary is at `build/release/vyx.exe` on Windows or `build/release/vyx` on Unix-like systems. Run it from the repository root so example and stdlib paths resolve:
+
+```bash
+./build/release/vyx.exe run examples/hello.vyx
+```
+
+On Windows in PowerShell, use the explicit path:
+
+```powershell
+.\build\release\vyx.exe run examples\hello.vyx
+```
+
+If you prefer the Visual Studio generator, configure with your local toolset and build the Release configuration. Adjust the binary path to the generator's output layout.
+
+## Run the test suite
+
+```bash
+ctest --test-dir build/release --output-on-failure
+```
+
+The suite covers the frontend, semantic analysis, VM behavior, module loading, and compiler tooling. A clean build should pass all registered tests.
+
+## Optional LLVM and native output
+
+Enable the LLVM backend when you want emitted LLVM IR or native executables:
+
+```bash
+vcpkg install --x-manifest-root .
+cmake -S . -B build/llvm -G Ninja -DCMAKE_BUILD_TYPE=Release -DVYX_BACKEND_LLVM=ON
+cmake --build build/llvm
+```
+
+Then use:
+
+```bash
+vyx --emit-llvm hello.vyx -o hello.ll
+vyx --emit-native hello.vyx -o hello.exe
+```
+
+Native output is currently a Windows path and uses the clang-cl/MSVC toolchain. LLVM output can be produced with the optional backend enabled.
+
+## Verify the installation
+
+```bash
+vyx --version
+vyx --help
+vyx run examples/hello.vyx
+```
+
+You should see `vyx 0.0.1`, the command summary, and the example output.
+
+## Putting `vyx` on your PATH
+
+To call `vyx` instead of `./build/release/vyx`, add the build directory to your `PATH`:
+
+- Windows: add `C:\path\to\vyx\build\release` through your system environment settings.
+- macOS/Linux: add `/path/to/vyx/build/release` to `PATH` in your shell profile.
+
+Then this works from any directory:
+
+```bash
+vyx run hello.vyx
+```
+
+## Troubleshooting
+
+- **CMake cannot find a C++20 compiler.** Install a current MSVC, Clang, or GCC toolchain and re-run the configure step.
+- **The build fails while resolving optional packages.** The core build does not need LLVM. Configure without `-DVYX_BACKEND_LLVM=ON` unless you specifically need native output.
+- **`vyx` cannot find a module.** Use a path relative to the importing file, or rely on the stdlib search path for modules under `stdlib/`.
+- **The binary is not where you expect.** Check the CMake generator and build type. Ninja puts the executable directly in the build directory; multi-configuration generators place it under a configuration folder.

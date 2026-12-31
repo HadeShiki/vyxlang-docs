@@ -1,0 +1,130 @@
+---
+title: Types
+description: Vyx primitive types, composite types, inference, optionals, and generics.
+---
+
+# Types
+
+Vyx is gradually typed. You can rely on inference for local initializers and add annotations where the compiler needs more information or where readability benefits from an explicit type.
+
+## Primitive types
+
+| Type | Literal examples | Notes |
+| --- | --- | --- |
+| `nil` | `nil` | Distinct absent value; not `0`, `false`, or an empty string. |
+| `bool` | `true`, `false` | Boolean values. |
+| `int` | `42`, `-7` | Signed integer. The compiler also accepts width aliases such as `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, and `u64`. |
+| `float` | `3.14`, `-1.5` | IEEE-754 floating point. `f32`, `f64`, `float`, and `double` are accepted aliases. |
+| `string` | `"text"` | Immutable UTF-8 text. `str` is an accepted alias. |
+
+Integer overflow wraps in the current implementation. Integer division by zero is a runtime error.
+
+## Composite types
+
+| Type | Form | Notes |
+| --- | --- | --- |
+| Array | `[a, b, c]` | Homogeneous, ordered, bounds-checked, and growable through operations. |
+| Dictionary | `{"key": value}` or `dict()` | String or integer keys; missing reads produce `nil`. |
+| Struct | `struct Point { x: i32, y: i32 };` | Nominal record with named, typed fields. |
+| Enum | `enum Color { Red, Green, Blue };` | Named variants with integer tags; variants are accessed as `Color.Red`. |
+| Function | `fn (params) { body }` | First-class values. Functions can be stored, passed by name, and written as closures that capture enclosing variables by reference. Function-typed annotations are not accepted by the 0.0.1 parser yet. |
+| Optional | `T?` | Holds `T` or `nil`; assigning a value of type `T` to `T?` is allowed, but not the reverse. |
+
+## Inference and annotations
+
+```vyx
+let count = 3;
+let ratio = 1.5;
+let name = "Vyx";
+let flag = true;
+
+let explicit: int = 3;
+let ratio2: float = 1.5;
+```
+
+`let` infers from its initializer. Function parameters and return types should be annotated, especially in generic or overloaded-looking code. A `let` without an initializer defaults to `nil` in the current lowering.
+
+`const` declares an immutable binding:
+
+```vyx
+const N = 3;
+let doubled = N * 2;
+print(doubled);
+```
+
+Reassigning a `const` is a compile error. Redeclaring a name in the same scope is also a compile error; shadowing in a nested scope is allowed with a warning.
+
+## Optionals
+
+An optional type accepts either a value or `nil`:
+
+```vyx
+let value: int? = nil;
+print(value == nil);
+
+value = 10;
+print(value);
+```
+
+A `T` value can be assigned to `T?`, but a `T?` cannot be assigned to `T` without a branch or check that establishes non-nil. Vyx 0.0.1 does not provide a special null-safe dereference operator; compare against `nil` first.
+
+```vyx
+fn maybe(flag: bool): int? {
+    if (flag) {
+        return 7;
+    }
+    return nil;
+}
+
+print(maybe(true));
+print(maybe(false));
+```
+
+## Generics
+
+Generic functions infer type parameters from call arguments and specialize them for the concrete types used:
+
+```vyx
+fn identity<T>(value: T): T {
+    return value;
+}
+
+print(identity(42));
+print(identity("Vyx"));
+print(identity(3.5));
+```
+
+Generic structs and enums use nested type arguments:
+
+```vyx
+struct Box<T> { value: T };
+
+fn makeBox<T>(value: T): Box<T> {
+    let box: Box<T>;
+    box.value = value;
+    return box;
+}
+
+enum Maybe<T> { None, Some };
+
+let numberBox: Box<int> = makeBox(42);
+print(numberBox.value);
+
+let found: Maybe<int> = Maybe<int>.Some;
+print(found == Maybe<int>.Some);
+```
+
+Each distinct set of inferred types creates a specialized implementation before bytecode and LLVM lowering. Calls do not pass explicit type arguments. A call is a compile error when a type parameter cannot be inferred, arguments for the same parameter have incompatible types, or the specialized body does not match its substituted types.
+
+Generic enums accept both `Maybe.Some` and explicit arguments such as `Maybe<int>.Some`. Union types, trait bounds, and explicit function type arguments are not implemented in 0.0.1.
+
+## Compatibility and operators
+
+- `nil` and `T` are assignable to `T?`; `T?` is not implicitly assignable to `T`.
+- `int` is assignable to `float` where a floating-point value is expected; the reverse is not implicit.
+- Array access is bounds-checked at runtime and out-of-bounds access is a runtime error.
+- Struct field access and assignment are type-checked at compile time.
+- `&&` and `||` short-circuit: the right operand is evaluated only when the left operand does not decide the result.
+- Vyx 0.0.1 does not expose a general cast expression. Choose compatible types or use standard library helpers where available.
+
+The full operator set and expression precedence are covered in [Functions and control flow](/docs/language/functions-and-control-flow).

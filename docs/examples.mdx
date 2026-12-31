@@ -1,0 +1,178 @@
+---
+title: Examples
+description: Sample Vyx programs from the repository, plus short recipes for common tasks.
+---
+
+# Examples
+
+The repository ships runnable programs under `examples/`, tests under `tests/`, and benchmarks under `benchmarks/`. Run any example from the repository root:
+
+```bash
+vyx run examples/hello.vyx
+```
+
+## Repository examples
+
+| File | Shows |
+| --- | --- |
+| `examples/hello.vyx` | Variables, `print`, and typed `i32` math. |
+| `examples/greet.vyx` | A small program you can build into `greet.vxx` and run with `vyx run-bundle`. |
+| `examples/import_test.vyx` | Loading another module with `import`. |
+| `examples/stdlib_demo.vyx` | Importing `core.vyx` and `io.vyx` and calling `max`, `abs`, and `sign`. |
+| `examples/gc_unlock_test.vyx` | Manual garbage-collector unlock around raw allocation. |
+| `examples/gfx_cube.vyx` | Opening a window and drawing a 3D cube with `gfx.vyx`. |
+| `examples/gfx_lib_2d.vyx` | 2D drawing with the `gfx_lib` package. |
+| `examples/gfx_lib_3d.vyx` | 3D scene with the `gfx_lib` package. |
+| `examples/example_pkg/` | Sample packages (`greeting`, `gfx_lib`, `hookdemo`) with `vyx.pkg` manifests. |
+
+## Hello world
+
+```vyx
+fn main() {
+    print("Hello, Vyx!");
+}
+```
+
+Run:
+
+```bash
+vyx run hello.vyx
+```
+
+## Arrays, dictionaries, and loops
+
+```vyx
+import "core.vyx";
+
+fn main() {
+    let nums = [5, 2, 8, 1];
+    let sorted = sort(nums);
+    print(sorted[0]);
+
+    let names = {"a": "Ada", "b": "Grace"};
+    for key in names {
+        print(names[key]);
+    }
+
+    let total = 0;
+    for (let i = 0; i < len(nums); i += 1) {
+        total += nums[i];
+    }
+    print(total);
+}
+```
+
+## Structs, enums, and generics
+
+```vyx
+struct Point { x: i32, y: i32 };
+enum Color { Red, Green, Blue };
+
+fn identity<T>(value: T): T {
+    return value;
+}
+
+fn main() {
+    let p: Point;
+    p.x = 3;
+    p.y = 4;
+    print(p.x + p.y);
+    print(Color.Green);
+    print(identity("vyx"));
+    print(identity(3.5));
+}
+```
+
+## Strings
+
+```vyx
+import "string.vyx";
+
+fn main() {
+    let s = "  Hello, Vyx!  ";
+    let clean = trim(s);
+    print(upper(clean));
+    print(strStartsWith(clean, "Hello"));
+
+    let parts = strSplit("a,b,c", ",");
+    print(len(parts));
+    print(parts[1]);
+}
+```
+
+## Closures
+
+```vyx
+fn makeAdder(n) {
+    fn (x) {
+        x + n
+    }
+}
+
+fn main() {
+    let add5 = makeAdder(5);
+    print(add5(3));
+}
+```
+
+## Error handling
+
+```vyx
+fn main() {
+    let caught = "";
+    try {
+        let arr = [1];
+        print(arr[5]);
+    } catch {
+        caught = error;
+    }
+    print(strContains(caught, "out of bounds"));
+}
+```
+
+## Files and time
+
+```vyx
+import "fs.vyx";
+import "time.vyx";
+
+fn main() {
+    let start = now();
+    write_file("hello.txt", "Hello, Vyx!");
+    print(read_file("hello.txt"));
+    print(fExists("hello.txt"));
+    print(elapsed(start) >= 0);
+}
+```
+
+## Graphics
+
+```vyx
+import "gfx.vyx";
+
+fn main() {
+    let app = gfxOpen(640, 360, "Vyx");
+    while (!gfxShouldClose(app)) {
+        gfxPoll(app);
+        gfxBeginFrame(app);
+        gfxClear(app, 0.05, 0.05, 0.08, 1.0);
+        gfxCircle(app, 320.0, 180.0, 60.0, 0.86, 0.15, 0.47);
+        gfxEndFrame(app);
+    }
+    gfxDestroy(app);
+}
+```
+
+Set `VYX_GFX_HEADLESS=1` to run without a window. For higher-level 2D and 3D helpers, import the `gfx_lib` package.
+
+## Self-hosting
+
+`selfhost/vyxc.vyx` is the compiler written in Vyx. Build it with the host compiler, then use it as a compiler:
+
+```bash
+vyx build selfhost/vyxc.vyx -o selfhost/vyxc.vxx
+vyx run-bundle selfhost/vyxc.vxx examples/hello.vyx hello.vxx
+vyx run-bundle hello.vxx
+```
+
+Supported features include functions, closures, `try`/`catch`, `let`/`const`, short-circuit `&&`/`||`, `if`/`else`, `while`, `do-while`, `for`, `for-in`, `break`/`continue`, ternary, arrays, dictionaries, strings, structs and enums (including generic forms), imports, `map`/`filter`/`reduce`/`every`/`some`, and the core built-ins. Semantic checks reject undefined functions, wrong argument counts, duplicate declarations, assignments to `const`, and circular imports. The compiler compiles itself to a byte-identical fixpoint.

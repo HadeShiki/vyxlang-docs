@@ -1,0 +1,193 @@
+---
+title: Functions and control flow
+description: Functions, closures, generics, operators, branches, loops, and try/catch in Vyx.
+---
+
+# Functions and control flow
+
+This page covers how to declare functions, write expressions and operators, and control the flow of a Vyx program.
+
+## Functions
+
+Declare a function with `fn`. Parameters are typed, and the return type follows a colon:
+
+```vyx
+fn add(a: i32, b: i32): i32 {
+    return a + b;
+}
+
+fn greet(name: string) {
+    print("Hello, " + name);
+}
+
+fn main() {
+    print(add(3, 4));
+    greet("Vyx");
+}
+```
+
+Output:
+
+```text
+7
+Hello, Vyx
+```
+
+- `return expr;` returns a value. `return;` returns `nil`.
+- A function that reaches the end without a `return` returns `nil`.
+- Functions are module-scoped. You can call them from anywhere in the same module.
+- `main` is called when the program runs. It does not need a return value.
+
+## Closures
+
+Anonymous functions use `fn (params) { body }`. They capture variables from the enclosing scope by reference, so changes are shared:
+
+```vyx
+let makeCounter = fn (start) {
+    let n = start;
+    fn () {
+        n = n + 1;
+        n
+    };
+};
+
+let c = makeCounter(0);
+print(c());
+print(c());
+```
+
+Output:
+
+```text
+1
+2
+```
+
+The last expression in a closure body is the result when there is no `return`. Nested closures keep their captured slots.
+
+## Generics
+
+Generic functions take type parameters in angle brackets. The compiler infers the types from the call arguments and specializes the body for each concrete type set:
+
+```vyx
+fn identity<T>(value: T): T {
+    return value;
+}
+
+fn second<T, U>(a: T, b: U): U {
+    return b;
+}
+
+print(identity(42));
+print(identity("Vyx"));
+print(second(1, "two"));
+```
+
+Calls cannot pass explicit type arguments. A call is a compile error when a type parameter cannot be inferred, or when two arguments for the same parameter have different types. Generic structs and enums are covered in [Data and modules](/docs/language/data-and-modules#generic-structs-and-enums).
+
+## Operators
+
+| Group | Operators | Notes |
+| --- | --- | --- |
+| Arithmetic | `+`, `-`, `*`, `/`, `%` | `+` concatenates strings. Integer overflow wraps. Division by zero is a runtime error. |
+| Comparison | `==`, `!=`, `<`, `>`, `<=`, `>=` | Strings compare by value. |
+| Logic | `&&`, `\|\|`, `!` | `&&` and `||` short-circuit. |
+| Assignment | `=`, `+=`, `-=`, `*=`, `/=`, `%=` | `const` bindings cannot be reassigned. |
+| Index and field | `a[i]`, `obj.field` | Index access is bounds-checked at runtime. |
+| Ternary | `cond ? a : b` | Chooses one of two expressions. |
+
+Precedence from low to high:
+
+1. `||`
+2. `&&`
+3. `==`, `!=`
+4. `<`, `>`, `<=`, `>=`
+5. `+`, `-`
+6. `*`, `/`, `%`
+7. Unary `!`, `-`
+8. Calls, indexing, and field access
+
+An operator rejects mismatched types. For example, `"v=" + 5` is a compile error because `+` does not convert an integer to a string. Use `strJoin` from `core.vyx` to build strings from parts.
+
+## Branches
+
+`if` takes a condition in parentheses and a block. `else` is optional, and `else if` chains:
+
+```vyx
+let n = 10;
+
+if (n > 5) {
+    print("big");
+} else if (n > 0) {
+    print("small");
+} else {
+    print("zero or less");
+}
+```
+
+`false` and `nil` are falsy. All other values are truthy.
+
+## Loops
+
+Vyx has `while`, `do-while`, and `for`, plus `break` and `continue`:
+
+```vyx
+let total = 0;
+let i = 0;
+while (i < 5) {
+    total += i;
+    i += 1;
+}
+print(total);
+
+let n = 0;
+do {
+    n += 1;
+} while (n < 3);
+print(n);
+
+let sum = 0;
+for (let j = 0; j < 3; j += 1) {
+    sum += j;
+}
+print(sum);
+```
+
+`for x in value` iterates over arrays, strings, and dictionaries. Over a string, `x` is one character. Over a dictionary, `x` is each key:
+
+```vyx
+for c in "vyx" {
+    print(c);
+}
+
+let d = {"a": 1, "b": 2};
+for key in d {
+    print(key);
+}
+```
+
+Use `break` to leave a loop early and `continue` to skip to the next iteration.
+
+## Errors and `try`/`catch`
+
+Runtime errors stop the program with `file:line:column` and a source caret. Use `try`/`catch` to handle them in the same function:
+
+```vyx
+let caught = "";
+try {
+    let arr = [1];
+    print(arr[5]);
+} catch {
+    caught = error;
+}
+
+print(caught);
+```
+
+- The `catch` block runs when the `try` block raises a runtime error, such as an out-of-bounds index or division by zero.
+- `error` holds the message as a string inside `catch`.
+- `catch` blocks can nest. A new error inside a `catch` block is handled by the next outer `catch`.
+
+## Comments and formatting
+
+`//` starts a line comment. `/* ... */` is a block comment. `vyx fmt` rewrites a file with standard formatting; see the [CLI reference](/docs/tooling/cli#format-and-repl).

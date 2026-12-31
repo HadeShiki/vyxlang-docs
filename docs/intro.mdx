@@ -1,47 +1,89 @@
 ---
-sidebar_position: 1
+title: Introduction
+description: Vyx is a statically typed, embeddable scripting language with a bytecode VM, an LLVM native backend, and a self-hosted compiler.
 ---
 
-# Tutorial Intro
+# Vyx
 
-Let's discover **Docusaurus in less than 5 minutes**.
+Vyx is a statically typed, gradually typed scripting language designed for embedding in applications and game engines. It ships with a C++20 compiler, a register-based bytecode VM, an LLVM native backend, a small C runtime, a package system, and a compiler written in Vyx itself.
 
-## Getting Started
+The current release is **0.0.1**.
 
-Get started by **creating a new site**.
+:::note[Documented status]
+These pages describe the current implementation state: the lexer, parser, semantic analyzer, VM, bytecode format, package manager, and LLVM emitter that ship in the compiler. Planned or unfinished areas are marked where they matter.
+:::
 
-Or **try Docusaurus immediately** with **[docusaurus.new](https://docusaurus.new)**.
+## What you get
 
-### What you'll need
+- **Static and gradual typing.** Local types infer from initializers; parameters and returns are annotated where the compiler needs them.
+- **Composites that feel ordinary.** Arrays, dictionaries, structs, enums, optionals, closures, and generic functions and types.
+- **Two execution paths.** A bytecode VM for quick startup and portability, plus an LLVM backend for native builds.
+- **A compiler written in Vyx.** `selfhost/vyxc.vyx` compiles `.vyx` source to a bytecode bundle and compiles itself to a byte-identical fixpoint.
+- **Packages in Vyx.** `vyx.pkg` manifests are Vyx source, and `vyx pkg` stores dependencies by content hash in `.vyx-store/`.
+- **Tooling that works on the code.** `vyx check`, `vyx fmt`, `vyx disasm`, `vyx stats`, an AST/IR viewer, a REPL, a language server, and a DAP debug adapter.
 
-- [Node.js](https://nodejs.org/en/download/) version 20.0 or above:
-  - When installing Node.js, you are recommended to check all checkboxes related to dependencies.
+## Hello, Vyx
 
-## Generate a new site
-
-Generate a new Docusaurus site using the **classic template**.
-
-The classic template will automatically be added to your project after you run the command:
-
-```bash
-npm init docusaurus@latest my-website classic
+```vyx
+fn main() {
+    print("Hello, Vyx!");
+}
 ```
 
-You can type this command into Command Prompt, Powershell, Terminal, or any other integrated terminal of your code editor.
-
-The command also installs all necessary dependencies you need to run Docusaurus.
-
-## Start your site
-
-Run the development server:
+Run it with:
 
 ```bash
-cd my-website
-npm run start
+vyx run hello.vyx
 ```
 
-The `cd` command changes the directory you're working with. In order to work with your newly created Docusaurus site, you'll need to navigate the terminal there.
+Output:
 
-The `npm run start` command builds your website locally and serves it through a development server, ready for you to view at http://localhost:3000/.
+```text
+Hello, Vyx!
+```
 
-Open `docs/intro.md` (this page) and edit some lines: the site **reloads automatically** and displays your changes.
+A slightly more interesting program uses a struct and a generic helper:
+
+```vyx
+struct Point { x: i32, y: i32 };
+
+fn identity<T>(value: T): T {
+    return value;
+}
+
+fn main() {
+    let p: Point;
+    p.x = 3;
+    p.y = 4;
+    print(p.x + p.y);
+    print(identity("vyx"));
+}
+```
+
+This prints `7` and then `vyx`. Structs are constructed by declaration followed by field assignment; Vyx does not currently support struct literals.
+
+## Start here
+
+| I want to... | Go to |
+| --- | --- |
+| Build the compiler and run a first program | [Installation](/docs/getting-started/installation) |
+| Learn the syntax by example | [Hello world](/docs/getting-started/hello-world) |
+| Understand types and inference | [Types](/docs/language/types) |
+| Learn functions, closures, control flow, and errors | [Functions and control flow](/docs/language/functions-and-control-flow) |
+| Use arrays, dictionaries, structs, enums, modules, and packages | [Data and modules](/docs/language/data-and-modules) |
+| Look up the standard library | [Standard library](/docs/stdlib) |
+| Check the CLI and package manager | [CLI reference](/docs/tooling/cli) |
+| Run complete example programs | [Examples](/docs/examples) |
+
+## Build and run
+
+The compiler builds with CMake and Ninja. Once `vyx` is on your `PATH`, or invoked by its full path, the common commands are:
+
+```bash
+vyx run hello.vyx
+vyx build hello.vyx -o hello.vxx
+vyx run-bundle hello.vxx
+vyx check hello.vyx
+```
+
+See [Installation](/docs/getting-started/installation) for the full build commands and toolchain requirements.

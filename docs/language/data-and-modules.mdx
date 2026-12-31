@@ -1,0 +1,189 @@
+---
+title: Data and modules
+description: Arrays, dictionaries, structs, enums, imports, packages, and module attributes in Vyx.
+---
+
+# Data and modules
+
+This page covers arrays, dictionaries, structs, enums, how modules and imports work, the package manifest, and module attributes.
+
+## Arrays
+
+Arrays are ordered, growable, and bounds-checked. `len(arr)` returns the element count:
+
+```vyx
+let a = [3, 1, 4, 1, 5];
+print(len(a));
+print(a[0]);
+a[0] = 9;
+print(a[0]);
+print(a[99]);
+```
+
+The last line is a runtime error (`out of bounds`). Arrays can be built with `[a, b, c]` or with `newArray(n)`:
+
+```vyx
+let pair = newArray(2);
+pair[0] = "x";
+pair[1] = "y";
+print(pair[1]);
+```
+
+Helpers such as `map`, `filter`, `reduce`, `push`, `slice`, and `sort` live in `core.vyx` and `collections.vyx`. See the [standard library](/docs/stdlib).
+
+## Dictionaries
+
+Dictionaries map keys to values. `{key: value}` creates one, and `dict()` creates an empty one:
+
+```vyx
+let d = {"x": 10, "y": 20};
+print(d["x"]);
+d["z"] = 30;
+print(len(d));
+print(d["missing"]);
+```
+
+- A missing key reads as `nil`. Use `dictHas(d, key)` to check first.
+- `dictGet`, `dictHas`, `dictKeys`, `dictLen`, and `dict()` are built-ins.
+- `for key in d` iterates over the keys.
+- `dictGetOr`, `dictValues`, `dictEntries`, `dictMerge`, `dictDelete`, `dictMap`, and `dictFilter` are in `dict.vyx`.
+
+## Structs
+
+Structs are nominal records with named, typed fields. Declare a variable and assign fields; Vyx 0.0.1 has no struct literal syntax:
+
+```vyx
+struct Point { x: i32, y: i32 };
+
+fn main() {
+    let p: Point;
+    p.x = 3;
+    p.y = 4;
+    print(p.x + p.y);
+}
+```
+
+The compiler checks field access and assignment. A field that is not declared on the struct is a compile error.
+
+### Generic structs and enums
+
+Structs and enums accept type parameters. Use nested type arguments when a field holds another generic type:
+
+```vyx
+struct Box<T> { value: T };
+struct Pair<A, B> { first: A, second: B };
+enum Maybe<T> { None, Some };
+
+fn makeBox<T>(value: T): Box<T> {
+    let box: Box<T>;
+    box.value = value;
+    return box;
+}
+
+let numberBox: Box<int> = makeBox(42);
+print(numberBox.value);
+
+let pair: Pair<int, string>;
+pair.first = 1;
+pair.second = "one";
+print(pair.second);
+
+let found: Maybe<int> = Maybe.Some;
+print(found == Maybe.Some);
+```
+
+Write the type on both sides or let the compiler infer it from the argument. Variant access works as `Maybe.Some` or `Maybe<int>.Some`.
+
+## Enums
+
+Enums are named integer constants. Variants are numbered from zero in declaration order:
+
+```vyx
+enum Color { Red, Green, Blue };
+
+let c = Color.Green;
+print(c);
+print(c == Color.Green);
+```
+
+Variants resolve to plain integers at runtime, so `Color.Red` is `0`, `Color.Green` is `1`, and so on. Unknown variants are compile errors.
+
+## Modules and imports
+
+Use `import` to load another file. The path is relative to the importing file unless it names a standard library module:
+
+```vyx
+import "core.vyx";
+import "io.vyx";
+
+fn main() {
+    println("max(10, 20):");
+    print(max(10, 20));
+}
+```
+
+- Imported modules are compiled and linked into one bytecode bundle.
+- Paths are normalized (`.` and `..`) before loading. Circular imports are compile errors.
+- Compiled modules are cached in a `.vyx-cache` directory beside the source, or in a `.vxx` bundle when built.
+- `vyx.toml` can set `[vyx]` options such as `search_paths` and `gc_threshold`:
+
+```toml
+[vyx]
+gc_threshold = 50000
+search_paths = ["stdlib/", "lib/"]
+```
+
+## Packages
+
+A Vyx package uses a `vyx.pkg` manifest written in Vyx source. It declares the name, version, dependencies, and source folders:
+
+```vyx
+let name = "greeting"
+let version = "0.1.0"
+let deps = {}
+let sources = ["src"]
+```
+
+Create and edit a manifest with the package commands:
+
+```bash
+vyx pkg init
+vyx pkg add greeting 0.1.0
+vyx pkg remove greeting
+vyx pkg list
+```
+
+`vyx pkg install` copies each dependency listed in `deps` into the content-addressed store at `.vyx-store/<hash>/`. `vyx pkg install <url>` also works: it clones a git repository into `packages/<name>/` and adds it to the store.
+
+The import resolver searches these locations in order:
+
+1. Paths relative to the importing file.
+2. Standard library modules under `stdlib/`.
+3. Project packages under `packages/<name>/` and the store at `.vyx-store/`.
+
+Packages are installed once. A package with the same name, version, and dependency set reuses the existing store entry.
+
+See the [CLI reference](/docs/tooling/cli#packages) for all package commands.
+
+## Module attributes
+
+Attributes go at the top of a source file, before any code. They apply to the whole module. Write one attribute per line:
+
+```vyx
+![gc(manual)]
+![optimize(speed)]
+
+fn main() {
+    print("manual gc");
+}
+```
+
+| Attribute | Arguments | Effect |
+| --- | --- | --- |
+| `![gc(tracing)]` | `tracing` or `manual` | Runs the mark-and-sweep collector automatically (`tracing`, default), or only frees objects on an explicit release (`manual`). |
+| `![optimize(speed)]` | `speed`, `size`, `off`, or `0`–`2` | Sets the IR optimizer level. |
+| `![debug(trace)]` | `trace`, `on`, or `off` | Sets debug and trace output. |
+| `![allow(unsafe)]` | any identifiers | Marks a module as allowing unsafe features. Reserved for capability checks. |
+| `![native(cdecl)]` | `cdecl` or `stdcall` | Sets the calling convention for native calls. |
+
+The compiler checks attribute names and arguments. A bad attribute name or value is a located compile error.

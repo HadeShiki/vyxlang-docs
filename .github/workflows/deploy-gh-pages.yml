@@ -27,17 +27,15 @@ jobs:
           bun-version: latest
 
       - name: Install dependencies
-        working-directory: vyxlang-docs
         run: bun install --frozen-lockfile
 
       - name: Build Docusaurus
-        working-directory: vyxlang-docs
         run: bun run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: vyxlang-docs/build
+          path: build
 
   deploy:
     environment:

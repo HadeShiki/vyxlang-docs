@@ -1,0 +1,105 @@
+---
+title: Hello world
+description: Write, run, build, and inspect a minimal Vyx program.
+---
+
+# Hello world
+
+This page takes a new Vyx file from empty to a running program and shows the common inspection commands.
+
+## Write the program
+
+Create a file named `hello.vyx`:
+
+```vyx
+fn main() {
+    print("Hello, Vyx!");
+}
+```
+
+- `fn main()` declares a function named `main`.
+- `{ ... }` is a block.
+- `print(...)` is a builtin that writes a value to standard output.
+- `;` terminates the statement.
+- `//` starts a line comment and `/* ... */` starts a block comment.
+
+Vyx does not require a `return` in `main`; execution starts at the top level and calls `main` when the program runs.
+
+## Run it
+
+From the directory containing the file:
+
+```bash
+vyx run hello.vyx
+```
+
+Output:
+
+```text
+Hello, Vyx!
+```
+
+If `vyx` is not on your `PATH`, use the built binary path from the installation guide.
+
+## Build a bytecode bundle
+
+`vyx build` compiles to a `.vxx` bundle instead of running it:
+
+```bash
+vyx build hello.vyx -o hello.vxx
+vyx run-bundle hello.vxx
+```
+
+The bundle contains the compiled program and its metadata. Bundles are useful when you want to distribute or run a compiled artifact without re-running the compiler front end.
+
+## Check without running
+
+```bash
+vyx check hello.vyx
+```
+
+`vyx check` runs the language front end and semantic analysis without executing the program. It is useful in scripts and CI.
+
+## Inspect the output
+
+```bash
+vyx disasm hello.vyx
+vyx stats hello.vyx
+vyx --ast hello.vyx
+vyx --ir hello.vyx
+vyx --tokens hello.vyx
+```
+
+- `disasm` dumps the bytecode or IR for a source file or bundle.
+- `stats` reports function, IR, bytecode, and instruction counts.
+- `--ast` prints the abstract syntax tree.
+- `--ir` prints the compiler intermediate representation.
+- `--tokens` prints the lexical token stream.
+
+`vyx --emit-llvm hello.vyx -o hello.ll` emits LLVM IR when the optional LLVM backend is available.
+
+## Format and experiment
+
+```bash
+vyx fmt hello.vyx
+vyx fmt hello.vyx -o hello.formatted.vyx
+vyx repl
+```
+
+`vyx fmt` rewrites a file in place with standard formatting. Pass `-o` to write the formatted result to a different file. `vyx repl` starts an interactive session.
+
+## Add a second file
+
+Use an import for reusable code:
+
+```vyx
+import "io.vyx";
+
+fn main() {
+    println("Hello from io.vyx");
+}
+```
+
+The path is relative to the importing file. Standard library modules are also available by name through the compiler's stdlib search path.
+
+Next, learn the [type system](/docs/language/types) or jump straight to the [language tour](/docs/language/functions-and-control-flow).
