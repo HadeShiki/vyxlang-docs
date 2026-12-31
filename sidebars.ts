@@ -35,6 +35,7 @@ const sidebars: SidebarsConfig = {
         'tooling/editors',
         'tooling/embedding',
         'tooling/self-hosting',
+        'tooling/playground',
       ],
     },
     'examples',
