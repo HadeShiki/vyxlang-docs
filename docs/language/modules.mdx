@@ -1,0 +1,210 @@
+---
+title: Modules and packages
+description: How imports resolve, how modules merge, module attributes, the vyx.pkg manifest, hooks, and the package store.
+---
+
+# Modules and packages
+
+This page describes how a Vyx program is split across files, how imports resolve, and how packages are declared, resolved, cached, and installed.
+
+## Imports
+
+Use `import` with a string path:
+
+```vyx
+import "core.vyx";
+import "lib/helpers.vyx";
+import "greeting";
+
+fn main() {
+    println(greet("Vyx"));
+}
+```
+
+- The `.vyx` extension is optional. The resolver tries the exact path first, then the path with `.vyx` appended.
+- A relative path such as `"./lib/helpers"` or `"../shared/util.vyx"` is resolved from the folder of the importing file.
+- A path without `.vyx` that matches a file in a search path, the standard library, or a package resolves there.
+- A bare name such as `"greeting"` that is not a file is treated as a package name and resolved through its `vyx.pkg` manifest.
+- `import` is a top-level statement. It is not an expression and it does not return a value.
+
+## Resolution order
+
+The resolver checks these locations in order:
+
+1. The importing file's folder.
+2. Search paths, in this order: the working directory `.`, `packages/`, the compiler's `stdlib/` folder, then each path in `vyx.toml` `search_paths`.
+3. As a package name: manifest in a search path (`<search>/<name>/<version>/vyx.pkg` or `<search>/<name>/vyx.pkg`), resolved into the package store. The entry module is `<store>/src/<name>.vyx`, or `<store>/<name>.vyx`.
+4. Package roots: `VYX_PACKAGES_DIR` if set, then `~/.vyx/packages`, then `.vyx-store`, scanning `<root>/<name>/<version>/` and its `src/` folder.
+
+Configure extra search paths in `vyx.toml`:
+
+```toml
+[vyx]
+gc_threshold = 50000
+search_paths = ["stdlib/", "lib/"]
+```
+
+## How modules merge
+
+- Imported modules are parsed, checked, lowered, optimized, and linked into one bytecode bundle.
+- Functions from every imported module are visible by name in the merged program. There is no module namespace prefix.
+- Two functions with the same name in different modules are a compile error (`duplicate function`).
+- Circular imports are a compile error and the message lists the cycle path.
+- A file without `fn main()` uses its top-level statements as the entry point. Programs with `main` start there.
+
+## Compiled caches
+
+- The compiler writes per-module and merged caches to a `.vyx-cache/` folder beside the main source file. Cache entries are keyed by a hash of the module path and source text.
+- A source file newer than its cache causes recompilation of that module.
+- Single-module loads also use a `<name>.vxx` file beside the source. `vyx build` writes the final distributable `.vxx` bundle.
+- Delete `.vyx-cache/` to force a clean rebuild.
+
+## Module attributes
+
+Attributes go at the top of a source file, before any code. They apply to the whole module. Write one attribute per line with `![name(arg)]`:
+
+```vyx
+![gc(manual)]
+![optimize(speed)]
+
+fn main() {
+    print("manual gc");
+}
+```
+
+| Attribute | Arguments | Effect |
+| --- | --- | --- |
+| `![gc(tracing)]` | `tracing` or `manual` | Runs the mark-and-sweep collector automatically (`tracing`, default), or only frees objects on an explicit release (`manual`). |
+| `![optimize(speed)]` | `speed`, `size`, `off`, or `0`–`2` | Sets the IR optimizer level. |
+| `![debug(trace)]` | `trace`, `on`, or `off` | Sets debug and trace output. |
+| `![allow(unsafe)]` | any identifiers | Marks a module as allowing unsafe features. Reserved for capability checks. |
+| `![native(cdecl)]` | `cdecl` or `stdcall` | Sets the calling convention for native calls. |
+
+The analyzer validates attribute names and arguments. An unknown attribute or a bad value is a located compile error.
+
+## Function attributes
+
+Function attributes use the same syntax directly before `fn`:
+
+```vyx
+![deprecated("use add2 instead")]
+fn add(a: int, b: int): int {
+    return a + b;
+}
+
+![inline]
+fn add2(a: int, b: int): int {
+    return a + b;
+}
+```
+
+| Attribute | Arguments | Effect |
+| --- | --- | --- |
+| `![deprecated]` / `![deprecated("message")]` | Optional message | Emits a warning with the message at each call site. |
+| `![inline]` | None | Sets the inline hint on the function. |
+| `![pure]` | None | Marks the function as pure. |
+| `![export]` | None | Marks the function as exported. |
+| `![noinline]`, `![noreturn]`, `![nocapture]` | None | Accepted by the analyzer. |
+
+## Packages
+
+A package is a folder with a `vyx.pkg` manifest written in Vyx source. The manifest declares the name, version, dependencies, and source folders:
+
+```vyx
+let name = "greeting"
+let version = "0.1.0"
+let deps = {}
+let sources = ["src"]
+```
+
+Manifest fields:
+
+| Field | Aliases | Meaning |
+| --- | --- | --- |
+| `name` | — | Package name. Required. A manifest without `name` is invalid. |
+| `version` | — | Version string. Defaults to `"0.0.1"` when omitted. |
+| `deps` | `dependencies` | Dictionary of dependency name to version string. |
+| `sources` | `sourcePaths` | Array of source folders. |
+
+### Computed fields
+
+Top-level `let` bindings are evaluated in order. A binding can use earlier bindings, string concatenation, numbers, booleans, arrays, dictionaries, unary and binary operators, and the ternary `? :` operator:
+
+```vyx
+let major = "1"
+let minor = "0"
+let name = "app"
+let version = major + "." + minor
+let deps = { "lib": "1.0.0" }
+let sources = ["src"]
+```
+
+Bindings that are not manifest fields are evaluated for their values. If an expression fails and it is not one of the manifest fields, the parser skips it.
+
+### Package hooks
+
+A manifest can define hook functions. The resolver runs them in a small VM:
+
+| Hook | Signature | Behavior |
+| --- | --- | --- |
+| `onResolve` | `fn onResolve(name: string, version: string): string \| bool` | Returns a new version string to pin or retarget the dependency, or `false` to reject it. Returning the same unsatisfiable version still fails to resolve. |
+| `onBuild` | `fn onBuild(name: string, version: string): bool` | Runs after dependencies resolve. Returning `false` rejects the package with an `onBuild` error. |
+| `onCache` | `fn onCache(hash: string, name: string): bool` | Runs before storing the package. Returning `false` keeps the package out of the store. |
+
+Example hook in a dependency manifest:
+
+```vyx
+let name = "pinned"
+let version = "1.0.0"
+let deps = {}
+let sources = ["src"]
+
+fn onResolve(n: string, v: string): string { return "2.0.0"; }
+```
+
+A hook that returns a value other than a string or bool is an error.
+
+### Package store
+
+- The content-addressed store lives at `.vyx-store/` in the working directory. Set `VYX_PACKAGES_DIR` to use a different folder.
+- The store key is a hash of the package name, version, and sorted dependency names and versions: `.vyx-store/<hash>/`.
+- On a cache miss, the resolver copies the package's source folder into `.vyx-store/<hash>/`, runs `onCache`, resolves transitive dependencies, then runs `onBuild`.
+- A package with the same name, version, and dependency set hits the existing store entry and is not copied again.
+
+### Importing a package
+
+```vyx
+import "greeting";
+
+fn main() {
+    print(greet("Vyx"));
+}
+```
+
+The resolver looks for `greeting/vyx.pkg`, stores the package, then loads `<store>/src/greeting.vyx`. A package under `greeting/1.0.0/vyx.pkg` also resolves when the dependency version is pinned.
+
+## Package commands
+
+```bash
+vyx pkg init
+vyx pkg add greeting 0.1.0
+vyx pkg remove greeting
+vyx pkg list
+vyx pkg install
+vyx pkg install https://github.com/user/repo.git
+```
+
+| Command | Effect |
+| --- | --- |
+| `init` | Writes a starter `vyx.pkg` in the current folder. |
+| `add <name> [version]` | Adds a dependency to `deps`. The version defaults to `*`. The manifest is rewritten in `vyx.pkg` form. |
+| `remove <name>` | Removes a dependency. |
+| `list` | Lists packages in the store with their name, version, and hash. |
+| `install` | For each dependency with a concrete version, checks `./<name>/vyx.pkg`, checks the version matches, and stores the package. Dependencies marked `*` are skipped with a message. |
+| `install <url>` | Clones a git repository into `packages/<name>/` and stores it. Only git URLs and local folders are accepted. |
+
+See the [CLI reference](/docs/tooling/cli#packages) for the full command list.
+
+## Native modules
+
+A native module is a shared library with a `VyxNativeModuleInit` symbol and a `VyxNativeModuleTable` of native functions. The runtime knows how to load a module from a path and register its functions with the VM. The test folder `tests/native_modules/` contains a C template. For calling C functions from Vyx source, use `extern lib` instead; see [Concurrency and native calls](/docs/language/concurrency-and-ffi#c-libraries-with-extern-lib).

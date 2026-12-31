@@ -1,0 +1,187 @@
+---
+title: Concurrency and native calls
+description: Fibers with spawn and yield, channels, and calling C libraries with extern lib.
+---
+
+# Concurrency and native calls
+
+Vyx includes cooperative fibers, typed channels, and a language-level FFI declaration for calling C shared libraries.
+
+## Fibers with `spawn` and `yield`
+
+`spawn` starts a new fiber that runs a named function call:
+
+```vyx
+fn worker(): void {
+    print("worker");
+}
+
+fn main() {
+    spawn worker();
+    print("main");
+}
+```
+
+- `spawn` takes a function call: `spawn worker(args);`.
+- The spawned call runs without blocking the current fiber.
+- `spawn` is a statement. It does not return a handle or a result value.
+- Fibers are cooperative. `yield;` gives the scheduler a chance to run other fibers:
+
+```vyx
+fn worker(): void {
+    yield;
+    print("worker done");
+}
+
+fn main(): void {
+    spawn worker();
+    print("main start");
+    yield;
+    print("main done");
+}
+```
+
+Output:
+
+```text
+main start
+worker done
+main done
+```
+
+Limitations in 0.0.1:
+
+- The spawned expression must be a direct call to a named function. Spawning a closure is not supported yet.
+- There is no `await`, `join`, or task handle. Use channels to wait for results.
+
+## Channels
+
+A channel passes values between fibers. The `channel` type is a built-in type name, and four built-ins create and use channels:
+
+| Function | Purpose |
+| --- | --- |
+| `chan(capacity)` | Creates a channel. `0` is an unbuffered rendezvous channel. `n > 0` buffers `n` values. |
+| `chanSend(ch, value)` | Sends a value. Blocks when the buffer is full or when the channel is unbuffered with no waiting receiver. |
+| `chanRecv(ch)` | Receives a value. Blocks until a value is available. |
+| `chanClose(ch)` | Closes the channel. |
+
+Buffered channel:
+
+```vyx
+fn main(): void {
+    let ch = chan(2);
+    chanSend(ch, 1);
+    chanSend(ch, 2);
+    let v1 = chanRecv(ch);
+    let v2 = chanRecv(ch);
+    if (v1 != 1) { exit(1); }
+    if (v2 != 2) { exit(1); }
+    print("buffered chan ok");
+}
+```
+
+Rendezvous channel (`chan(0)`): a send waits for a receiver:
+
+```vyx
+fn producer(ch: channel): void {
+    chanSend(ch, 42);
+}
+
+fn main(): void {
+    let ch = chan(0);
+    spawn producer(ch);
+    let v = chanRecv(ch);
+    if (v != 42) { exit(1); }
+    print("rendezvous ok");
+}
+```
+
+Several workers on one channel:
+
+```vyx
+fn worker(ch: channel, id: i32): void {
+    chanSend(ch, id * 10);
+}
+
+fn main(): void {
+    let ch = chan(3);
+    spawn worker(ch, 1);
+    spawn worker(ch, 2);
+    spawn worker(ch, 3);
+
+    let sum = 0;
+    let i = 0;
+    while (i < 3) {
+        sum += chanRecv(ch);
+        i += 1;
+    }
+    if (sum != 60) { exit(1); }
+    print("multi spawn ok");
+}
+```
+
+After `chanClose(ch)`:
+
+- Values already sent and buffered are still received in order.
+- When the channel is empty and closed, `chanRecv(ch)` returns `nil`.
+- Sending on a closed channel has no effect.
+
+The received value has an inferred type from the operation; declare channel parameters as `channel` (or `channel?` when optional).
+
+## C libraries with `extern lib`
+
+Declare a shared library and the C functions it exports at the top level of a file:
+
+```vyx
+extern lib "./tests/ffi/ffi_lib.dll" {
+    fn ffi_add(a: i64, b: i64) : i64;
+    fn f64_mul(a: f64, b: f64) : f64;
+    fn ffi_is_even(n: i64) : bool;
+    fn ffi_greet(name: string) : string;
+    fn ffi_sum3(a: i64, b: i64, c: i64) : i64;
+    fn ffi_noop() : void;
+}
+
+fn main() {
+    print(ffi_add(20, 22));
+    print(ffi_greet("Vyx"));
+    ffi_noop();
+}
+```
+
+Output:
+
+```text
+42
+hello, Vyx
+```
+
+Rules:
+
+- Each `fn` in the block names a C symbol. The Vyx parameters and return type describe how arguments and results are converted.
+- Write the return type after `:` or `->`. Always give a type, such as `: void` for functions that return nothing.
+- Supported parameter types: `i64`, `i32`, `int`, `usize` (mapped to 64-bit integer), `f64` and `f32` (mapped to double), `bool` (mapped to C `int`), and `string` (mapped to `const char*`).
+- Supported return types: the same types, plus `void`. A `string` return is copied from `char*` into a new Vyx string.
+- A function can take up to 3 parameters in this build.
+- The library path is loaded at run time: `.dll` on Windows through `LoadLibraryA`, and `.so`/`.dylib` on other systems through `dlopen`. A library loaded from Vyx uses the system's native path lookup rules.
+- A missing library, a missing symbol, an unsupported type, or more than 3 parameters is a runtime error when the module loads.
+- `extern lib` declarations are callable like normal functions from any module in the program, because extern functions are merged with the other modules.
+- The selfhost compiler does not support `extern lib` yet. Use the host compiler for FFI programs.
+
+Build the test library from `tests/ffi/ffi_lib.c` with a C compiler:
+
+```bash
+clang -shared tests/ffi/ffi_lib.c -o tests/ffi/ffi_lib.dll
+```
+
+On Linux or macOS, output a `.so` or `.dylib` and use that path in `extern lib`.
+
+## Native modules
+
+For embedding hosts, the runtime also loads native module libraries that export a `VyxNativeModuleInit` symbol and a `VyxNativeModuleTable` of native functions. See `tests/native_modules/test_module.c` and `docs/EMBEDDING_API.md` in the repository for the C ABI.
+
+## Related
+
+- [Examples](/docs/examples#concurrency-and-channels) for runnable snippets.
+- [Standard library](/docs/stdlib) for channel built-ins and related helpers.
+- [Error handling](/docs/language/error-handling) for runtime errors raised when a library or symbol is missing.

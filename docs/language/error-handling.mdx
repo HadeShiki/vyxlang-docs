@@ -1,0 +1,158 @@
+---
+title: Error handling
+description: Compile-time diagnostics, runtime errors, and try/catch in Vyx.
+---
+
+# Error handling
+
+Vyx separates mistakes the compiler finds while checking a program from faults that happen at run time. This page covers both, and how `try`/`catch` handles runtime faults.
+
+## Compile-time errors
+
+The lexer, parser, and semantic analyzer report located diagnostics in the form `file:line:column`, with the source line and a caret under the problem:
+
+```text
+src/main.vyx:2:17: error: operator '+' cannot be used on string and i64
+```
+
+Common compile-time errors:
+
+| Area | Examples |
+| --- | --- |
+| Lexer | Unexpected character, stray `&` or `|`, unterminated string, unterminated block comment. |
+| Parser | Missing `;`, missing `)` or `}` after a block, malformed `if`/`while`/`for`, bad function parameters. |
+| Types | Assigning `int` to `string`, mismatched operands, wrong argument count, unknown type name, missing return type where inference is not possible. |
+| Declarations | Duplicate function name, duplicate variable in one scope, duplicate struct or enum, unknown field, unknown enum variant. |
+| Bindings | Assigning to a `const`, assigning to a variable that is not declared. |
+| Modules | Circular import, missing module, dependency rejected by a package hook, package not found. |
+| Attributes | Unknown attribute name, wrong argument, invalid value for `!gc`, `!optimize`, `!debug`, or `!native`. |
+| Generics | A type parameter cannot be inferred from the call, or two arguments for one parameter disagree. |
+
+A program with any compile-time error does not run, and `vyx run`, `vyx build`, and `vyx check` exit with a non-zero status.
+
+Check a file without running it:
+
+```bash
+vyx check hello.vyx
+```
+
+For example, this file fails to compile because `42` is an integer:
+
+```vyx
+let bad: string = 42;
+print(bad);
+```
+
+Shadowing a variable in a nested scope is allowed and produces a warning instead of an error. Calling a function marked with `![deprecated("...")]` also produces a warning.
+
+## Runtime errors
+
+Some checks happen when the program runs:
+
+- Array index out of bounds (`[1][5]`).
+- Integer or float division or modulo by zero.
+- Struct field index out of bounds.
+- Invalid operations on values that reach an operator at run time.
+
+An unhandled runtime error stops the program with a message, exits with a non-zero status, and prints any output produced before the fault:
+
+```vyx
+print([1][5]);
+print("unreached");
+```
+
+`unreached` never prints. Use `try`/`catch` when the program must recover instead of exiting.
+
+## `try`/`catch`
+
+`try` runs a block of statements. If a runtime error happens inside the block, control jumps to the matching `catch` block:
+
+```vyx
+let caught = "";
+
+try {
+    let arr = [1];
+    print(arr[5]);
+} catch {
+    caught = error;
+}
+
+print(strContains(caught, "out of bounds"));
+```
+
+Output:
+
+```text
+true
+```
+
+Rules:
+
+- `catch` has no variable. Inside the `catch` block, `error` is a `string` holding the runtime error message.
+- `error` is declared only in the `catch` block's scope. Outside `catch`, the name is undefined.
+- `try` must have a `catch` block. There is no `finally` clause.
+- `try`/`catch` is a statement, not an expression.
+- Code inside the `try` block after the failing statement does not run.
+- When no error occurs, the `catch` block is skipped and execution continues after the `try`/`catch` statement.
+- Errors in called functions are caught when the call is inside the `try` block. The stack unwinds to the handler.
+- A new runtime error inside a `catch` block is handled by the next outer `catch` block.
+
+Nested handlers:
+
+```vyx
+let stage = 0;
+
+try {
+    try {
+        print(1 / 0);
+    } catch {
+        stage = 1;
+        print([1][9]);
+    }
+} catch {
+    stage = 2;
+}
+
+print(stage);
+```
+
+Output:
+
+```text
+2
+```
+
+The inner `catch` sets `stage` to `1`, then faults again. The outer `catch` catches it and sets `stage` to `2`.
+
+## No `throw`
+
+Vyx 0.0.1 has no `throw` statement and no user-defined exception type. `try`/`catch` handles runtime errors raised by the VM. To report a failure from your own code, return a value such as a `bool` or an optional `T?` and check it at the call site.
+
+```vyx
+fn divide(a: int, b: int): int? {
+    if (b == 0) {
+        return nil;
+    }
+    return a / b;
+}
+
+fn main() {
+    let result = divide(10, 2);
+    if (result != nil) {
+        print(result);
+    }
+}
+```
+
+Output:
+
+```text
+5
+```
+
+## Related
+
+- [Functions and control flow](/docs/language/functions-and-control-flow) for the syntax of `try` and loops.
+- [Modules and packages](/docs/language/modules) for compile-time module errors and validation.
+- [Standard library](/docs/stdlib) for the built-in `error` value and string helpers.
+- [CLI reference](/docs/tooling/cli) for `vyx check` and inspection commands.

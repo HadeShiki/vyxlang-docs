@@ -16,10 +16,17 @@ vyx build <file.vyx> --standalone [-o <out>]
 vyx run-bundle <file.vxx> [args...]
 ```
 
-- `run` compiles and executes a source file. Extra arguments after the file are passed to the program.
+- `run` compiles and executes a source file. Extra arguments after the file are passed to the program and are read with `arg_count()` and `arg_at(index)`.
 - `build` compiles the file and its imports into a `.vxx` bytecode bundle. The default output replaces `.vyx` with `.vxx`.
-- `--standalone` builds a self-contained bundle.
-- `run-bundle` runs a built `.vxx` file without the front end.
+- `--standalone` builds a single executable. It packs a `.vxx` bundle behind the `vyx-run` runner binary, which must sit next to `vyx` in the build folder. Without `-o`, the output is `<name>.exe` next to the source file.
+- `run-bundle` runs a built `.vxx` file without the front end. Extra arguments are passed to the program.
+
+The build also produces `vyx-run`, a small runner that executes `.vxx` bundles. It can also pack a bundle itself:
+
+```bash
+vyx-run hello.vxx
+vyx-run --pack hello.vxx hello.exe
+```
 
 The `.vxx` format carries a version number. The VM rejects a bundle with an unknown version.
 
@@ -53,7 +60,7 @@ vyx --emit-native <file.vyx> [-o <out.exe>]
 ```
 
 - `--emit-llvm` writes LLVM IR text. Without `-o` it prints to standard output.
-- `--emit-native` writes LLVM IR, compiles it with `clang`, compiles the C runtime, and links a native executable. It expects `clang` on `PATH` and the repository's `src/runtime/` folder, so run it from the repository root.
+- `--emit-native` writes LLVM IR, compiles it with `clang`, compiles the C runtime sources (`src/runtime/src/os.c`, `runtime.c`, `llvm_helpers.c`), and links a native executable. It expects `clang` on `PATH` and the repository's `src/runtime/` folder, so run it from the repository root. Without `-o`, the output name is the source name with the executable extension.
 
 See [Installation](/docs/getting-started/installation#optional-llvm-and-native-output) for the optional LLVM build.
 
@@ -96,19 +103,29 @@ vyx pkg install <url>
 | `add <name> [version]` | Adds a dependency to `deps` in `vyx.pkg`. The version defaults to `*`. |
 | `remove <name>` | Removes a dependency from `vyx.pkg`. |
 | `list` | Lists packages in the content-addressed store at `.vyx-store/`. |
-| `install` | Copies each dependency named in `vyx.pkg` from `./<name>/` into `.vyx-store/<hash>/`. |
-| `install <url>` | Clones a git repository into `packages/<name>/` and adds it to `.vyx-store/`. |
+| `install` | For each dependency with a concrete version, checks `./<name>/vyx.pkg`, checks the version matches, and copies the package into the content-addressed store. Dependencies marked `*` are skipped. |
+| `install <url>` | Clones a git repository into `packages/<name>/` and stores it. Accepts git URLs (`https://`, `git@`, `git://`, `file://`) and local folders. |
 
-A manifest is Vyx source:
+A manifest is Vyx source. Top-level `let` bindings are evaluated in order, so fields can use earlier values, string concatenation, and the ternary operator. Optional hook functions run during resolution:
 
 ```vyx
+let major = "0"
+let minor = "1"
 let name = "mypackage"
-let version = "0.1.0"
+let version = major + "." + minor
 let deps = {}
 let sources = ["src"]
+
+fn onResolve(name: string, version: string): string { return version; }
+fn onBuild(name: string, version: string): bool { return true; }
+fn onCache(hash: string, name: string): bool { return true; }
 ```
 
-`vyx.pkg` files in the repository use the same shape, and `vyx pkg add` rewrites the manifest in this form.
+- `onResolve` returns a version string to retarget a dependency, or `false` to reject it.
+- `onBuild` runs after dependencies resolve; `false` rejects the package.
+- `onCache` runs before storing; `false` keeps the package out of the store.
+
+The store defaults to `.vyx-store/` in the working directory. Set `VYX_PACKAGES_DIR` to use a different folder. See [Modules and packages](/docs/language/modules#packages) for the full manifest and resolution rules.
 
 ## Configuration
 
@@ -123,7 +140,7 @@ search_paths = ["stdlib/", "lib/"]
 | Key | Meaning |
 | --- | --- |
 | `gc_threshold` | Allocation count before a collection cycle starts. |
-| `search_paths` | Folders searched when resolving imports. |
+| `search_paths` | Extra folders searched when resolving imports. They are added after `.`, `packages/`, and the `stdlib/` folder. |
 
 ## Self-hosted compiler
 

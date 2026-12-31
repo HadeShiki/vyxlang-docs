@@ -34,7 +34,12 @@ These functions are part of the language and need no import:
 | `readLine()`, `readInt()`, `readDouble()` | Read one value from standard input. |
 | `strLen(s)`, `strCharAt(s, i)`, `strSubstr(s, start, count)` | String length, character access, and substring. |
 | `strContains(s, part)`, `strIndexOf(s, part)`, `strSplit(s, sep)` | Search, index, and split strings. |
-| `strEqual(a, b)` | Compare two strings. |
+| `chan(capacity)` | Create a channel. `0` is a rendezvous channel. |
+| `chanSend(ch, value)` | Send a value on a channel. |
+| `chanRecv(ch)` | Receive a value from a channel. Returns `nil` when the channel is closed and empty. |
+| `chanClose(ch)` | Close a channel. |
+| `arg_count()` | Number of extra arguments on the command line after the program file. |
+| `arg_at(index)` | One program argument as a string. Out-of-range indexes return an empty string. |
 | `error` | Error message string inside a `catch` block. |
 
 ## `core.vyx`
@@ -166,4 +171,12 @@ Low-level 2D and 3D graphics bindings to the C renderer:
 
 On Windows the renderer uses a Direct3D 11 window. Other systems use a software backend that presents through SDL2 at runtime, or runs headless with `VYX_GFX_HEADLESS=1`.
 
-`gfx_lib` is a higher-level 2D and 3D library written in Vyx on top of `gfx.vyx`. It ships as a package under `packages/gfx_lib/` and adds `Vec2`, `Vec3`, `Vec4`, `Color`, and `GfxApp` helpers. See the [Examples](/docs/examples#graphics) page.
+## `gfx_lib.vyx`
+
+`gfx_lib` is a higher-level 2D and 3D library written in Vyx on top of `gfx.vyx`. Import it by name:
+
+```vyx
+import "gfx_lib.vyx";
+```
+
+It provides `vec2`, `vec3`, `vec4`, `color` and `mat4` math helpers, `GfxApp_*` window helpers, `Camera_*`, `Mesh_*`, `Material_*`, `Entity_*`, and `Scene_*` helpers, plus `gfx2d_*` and `gfx3d_*` drawing functions. The package form lives under `packages/gfx_lib/` with a `vyx.pkg` manifest. See the [Examples](/docs/examples#graphics) page.

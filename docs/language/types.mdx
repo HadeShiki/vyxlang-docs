@@ -13,9 +13,10 @@ Vyx is gradually typed. You can rely on inference for local initializers and add
 | --- | --- | --- |
 | `nil` | `nil` | Distinct absent value; not `0`, `false`, or an empty string. |
 | `bool` | `true`, `false` | Boolean values. |
-| `int` | `42`, `-7` | Signed integer. The compiler also accepts width aliases such as `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, and `u64`. |
+| `int` | `42`, `-7` | Signed integer. The compiler also accepts width aliases such as `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, `u64`, `isize`, and `usize`. Integer values are stored as 64-bit values at run time. |
 | `float` | `3.14`, `-1.5` | IEEE-754 floating point. `f32`, `f64`, `float`, and `double` are accepted aliases. |
 | `string` | `"text"` | Immutable UTF-8 text. `str` is an accepted alias. |
+| `void` | — | Return type for functions that return nothing. |
 
 Integer overflow wraps in the current implementation. Integer division by zero is a runtime error.
 
@@ -29,6 +30,7 @@ Integer overflow wraps in the current implementation. Integer division by zero i
 | Enum | `enum Color { Red, Green, Blue };` | Named variants with integer tags; variants are accessed as `Color.Red`. |
 | Function | `fn (params) { body }` | First-class values. Functions can be stored, passed by name, and written as closures that capture enclosing variables by reference. Function-typed annotations are not accepted by the 0.0.1 parser yet. |
 | Optional | `T?` | Holds `T` or `nil`; assigning a value of type `T` to `T?` is allowed, but not the reverse. |
+| Channel | `channel` | Handle created by `chan(capacity)`; see [Concurrency and native calls](/docs/language/concurrency-and-ffi). |
 
 ## Inference and annotations
 

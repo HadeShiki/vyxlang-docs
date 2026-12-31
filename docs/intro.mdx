@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: Vyx is a statically typed, embeddable scripting language with a bytecode VM, an LLVM native backend, and a self-hosted compiler.
+description: Vyx is a statically typed, embeddable scripting language with a bytecode VM, an LLVM native backend, fibers and channels, C FFI, and a self-hosted compiler.
 ---
 
 # Vyx
@@ -17,7 +17,8 @@ These pages describe the current implementation state: the lexer, parser, semant
 
 - **Static and gradual typing.** Local types infer from initializers; parameters and returns are annotated where the compiler needs them.
 - **Composites that feel ordinary.** Arrays, dictionaries, structs, enums, optionals, closures, and generic functions and types.
-- **Two execution paths.** A bytecode VM for quick startup and portability, plus an LLVM backend for native builds.
+- **Two execution paths.** A bytecode VM for quick startup and portability, plus an LLVM backend for native builds. `vyx build --standalone` packs a program into a single executable.
+- **Fibers, channels, and C calls.** Cooperative fibers with `spawn` and `yield`, buffered and rendezvous channels, and `extern lib` declarations that call C shared libraries.
 - **A compiler written in Vyx.** `selfhost/vyxc.vyx` compiles `.vyx` source to a bytecode bundle and compiles itself to a byte-identical fixpoint.
 - **Packages in Vyx.** `vyx.pkg` manifests are Vyx source, and `vyx pkg` stores dependencies by content hash in `.vyx-store/`.
 - **Tooling that works on the code.** `vyx check`, `vyx fmt`, `vyx disasm`, `vyx stats`, an AST/IR viewer, a REPL, a language server, and a DAP debug adapter.
@@ -70,7 +71,10 @@ This prints `7` and then `vyx`. Structs are constructed by declaration followed 
 | Learn the syntax by example | [Hello world](/docs/getting-started/hello-world) |
 | Understand types and inference | [Types](/docs/language/types) |
 | Learn functions, closures, control flow, and errors | [Functions and control flow](/docs/language/functions-and-control-flow) |
-| Use arrays, dictionaries, structs, enums, modules, and packages | [Data and modules](/docs/language/data-and-modules) |
+| Use arrays, dictionaries, structs, enums, and generics | [Data and modules](/docs/language/data-and-modules) |
+| Resolve imports, manifests, hooks, and the package store | [Modules and packages](/docs/language/modules) |
+| Handle compile errors, runtime errors, and `try`/`catch` | [Error handling](/docs/language/error-handling) |
+| Run fibers, use channels, and call C libraries | [Concurrency and native calls](/docs/language/concurrency-and-ffi) |
 | Look up the standard library | [Standard library](/docs/stdlib) |
 | Check the CLI and package manager | [CLI reference](/docs/tooling/cli) |
 | Run complete example programs | [Examples](/docs/examples) |

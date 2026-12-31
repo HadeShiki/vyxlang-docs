@@ -170,7 +170,7 @@ Use `break` to leave a loop early and `continue` to skip to the next iteration.
 
 ## Errors and `try`/`catch`
 
-Runtime errors stop the program with `file:line:column` and a source caret. Use `try`/`catch` to handle them in the same function:
+Runtime errors stop the program with `file:line:column` and a source caret. Use `try`/`catch` to handle them:
 
 ```vyx
 let caught = "";
@@ -185,8 +185,13 @@ print(caught);
 ```
 
 - The `catch` block runs when the `try` block raises a runtime error, such as an out-of-bounds index or division by zero.
-- `error` holds the message as a string inside `catch`.
+- `error` holds the message as a string inside `catch`. It is not defined outside the `catch` block.
 - `catch` blocks can nest. A new error inside a `catch` block is handled by the next outer `catch`.
+- Vyx 0.0.1 has no `throw` statement. See [Error handling](/docs/language/error-handling) for compile-time diagnostics, runtime errors, and more `try`/`catch` examples.
+
+## Fibers and native calls
+
+`spawn` starts a fiber and `yield;` cooperatively yields to other fibers. Channels use the built-ins `chan`, `chanSend`, `chanRecv`, and `chanClose`. `extern lib` declares functions in a C shared library. These features are described in [Concurrency and native calls](/docs/language/concurrency-and-ffi).
 
 ## Comments and formatting
 

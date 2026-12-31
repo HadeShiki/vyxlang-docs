@@ -23,7 +23,7 @@ fn main() {
 - `;` terminates the statement.
 - `//` starts a line comment and `/* ... */` starts a block comment.
 
-Vyx does not require a `return` in `main`; execution starts at the top level and calls `main` when the program runs.
+Vyx does not require a `return` in `main`. A file without `fn main()` can still run: its top-level statements become the entry point, like the programs in `tests/integration/`.
 
 ## Run it
 
@@ -100,6 +100,6 @@ fn main() {
 }
 ```
 
-The path is relative to the importing file. Standard library modules are also available by name through the compiler's stdlib search path.
+The path is relative to the importing file. The `.vyx` extension is optional. Standard library modules resolve from `stdlib/`, and bare names can also resolve as packages through `vyx.pkg`. See [Modules and packages](/docs/language/modules) for the full resolution order.
 
 Next, learn the [type system](/docs/language/types) or jump straight to the [language tour](/docs/language/functions-and-control-flow).

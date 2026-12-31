@@ -21,9 +21,11 @@ vyx run examples/hello.vyx
 | `examples/stdlib_demo.vyx` | Importing `core.vyx` and `io.vyx` and calling `max`, `abs`, and `sign`. |
 | `examples/gc_unlock_test.vyx` | Manual garbage-collector unlock around raw allocation. |
 | `examples/gfx_cube.vyx` | Opening a window and drawing a 3D cube with `gfx.vyx`. |
-| `examples/gfx_lib_2d.vyx` | 2D drawing with the `gfx_lib` package. |
-| `examples/gfx_lib_3d.vyx` | 3D scene with the `gfx_lib` package. |
+| `examples/gfx_lib_2d.vyx` | 2D drawing with the `gfx_lib` module. |
+| `examples/gfx_lib_3d.vyx` | 3D scene with the `gfx_lib` module. |
 | `examples/example_pkg/` | Sample packages (`greeting`, `gfx_lib`, `hookdemo`) with `vyx.pkg` manifests. |
+
+The repository also has integration programs under `tests/integration/`, concurrency tests under `tests/concurrency/`, FFI demos under `tests/ffi/`, and a native module template under `tests/native_modules/`.
 
 ## Hello world
 
@@ -130,6 +132,81 @@ fn main() {
 }
 ```
 
+## Concurrency and channels
+
+```vyx
+fn worker(ch: channel, id: i32): void {
+    chanSend(ch, id * 10);
+}
+
+fn main(): void {
+    let ch = chan(2);
+    spawn worker(ch, 1);
+    spawn worker(ch, 2);
+
+    let a = chanRecv(ch);
+    let b = chanRecv(ch);
+    chanClose(ch);
+
+    print(a + b);
+    print(chanRecv(ch) == nil);
+}
+```
+
+Output (worker order may vary):
+
+```text
+30
+true
+```
+
+`chan(0)` creates a rendezvous channel where a send waits for a receiver. `yield;` cooperatively gives up the current fiber's turn. See [Concurrency and native calls](/docs/language/concurrency-and-ffi) for details and limits.
+
+## C libraries with `extern lib`
+
+```vyx
+extern lib "./tests/ffi/ffi_lib.dll" {
+    fn ffi_add(a: i64, b: i64) : i64;
+    fn ffi_greet(name: string) : string;
+}
+
+fn main() {
+    print(ffi_add(20, 22));
+    print(ffi_greet("Vyx"));
+}
+```
+
+Output:
+
+```text
+42
+hello, Vyx
+```
+
+Build the shared library first from `tests/ffi/ffi_lib.c`. On Linux or macOS, output a `.so` or `.dylib` and update the path in the declaration. Supported argument types are 64-bit integers, `f64`/`f32`, `bool`, and `string`, up to 3 parameters.
+
+## Program arguments
+
+```vyx
+fn main() {
+    print(arg_count());
+    print(arg_at(0));
+}
+```
+
+Run with extra arguments:
+
+```bash
+vyx run args.vyx hello
+```
+
+Output:
+
+```text
+1
+hello
+```
+
 ## Files and time
 
 ```vyx
@@ -176,3 +253,5 @@ vyx run-bundle hello.vxx
 ```
 
 Supported features include functions, closures, `try`/`catch`, `let`/`const`, short-circuit `&&`/`||`, `if`/`else`, `while`, `do-while`, `for`, `for-in`, `break`/`continue`, ternary, arrays, dictionaries, strings, structs and enums (including generic forms), imports, `map`/`filter`/`reduce`/`every`/`some`, and the core built-ins. Semantic checks reject undefined functions, wrong argument counts, duplicate declarations, assignments to `const`, and circular imports. The compiler compiles itself to a byte-identical fixpoint.
+
+Fibers (`spawn`, `yield`), channels, and `extern lib` FFI are implemented in the host compiler. The selfhost compiler does not support `extern lib` yet.

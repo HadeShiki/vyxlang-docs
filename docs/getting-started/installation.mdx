@@ -26,7 +26,7 @@ cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/release
 ```
 
-With Ninja, the compiler binary is at `build/release/vyx.exe` on Windows or `build/release/vyx` on Unix-like systems. Run it from the repository root so example and stdlib paths resolve:
+With Ninja, the compiler binary is at `build/release/vyx.exe` on Windows or `build/release/vyx` on Unix-like systems. The same build produces `vyx-run`, the small runner used by `vyx build --standalone` and to run `.vxx` bundles directly. Run `vyx` from the repository root so example and stdlib paths resolve:
 
 ```bash
 ./build/release/vyx.exe run examples/hello.vyx
@@ -65,7 +65,7 @@ vyx --emit-llvm hello.vyx -o hello.ll
 vyx --emit-native hello.vyx -o hello.exe
 ```
 
-Native output is currently a Windows path and uses the clang-cl/MSVC toolchain. LLVM output can be produced with the optional backend enabled.
+Native output runs `clang` on the emitted LLVM IR, compiles the C runtime sources under `src/runtime/`, and links an executable. Keep `clang` on `PATH` and run the command from the repository root. LLVM output can be produced with the optional backend enabled.
 
 ## Verify the installation
 
@@ -94,5 +94,5 @@ vyx run hello.vyx
 
 - **CMake cannot find a C++20 compiler.** Install a current MSVC, Clang, or GCC toolchain and re-run the configure step.
 - **The build fails while resolving optional packages.** The core build does not need LLVM. Configure without `-DVYX_BACKEND_LLVM=ON` unless you specifically need native output.
-- **`vyx` cannot find a module.** Use a path relative to the importing file, or rely on the stdlib search path for modules under `stdlib/`.
+- **`vyx` cannot find a module.** Use a path relative to the importing file, or rely on the search paths (`stdlib/`, `packages/`, and `search_paths` in `vyx.toml`). For packages, check that the manifest is named `vyx.pkg` under the package folder. See [Modules and packages](/docs/language/modules).
 - **The binary is not where you expect.** Check the CMake generator and build type. Ninja puts the executable directly in the build directory; multi-configuration generators place it under a configuration folder.
