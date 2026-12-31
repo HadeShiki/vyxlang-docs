@@ -93,6 +93,34 @@
   text-decoration: none;
 }
 
+.heroActions :global(.button--primary),
+.quickstartCopy :global(.button--primary) {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: #0f0f11;
+  box-shadow: 4px 4px 0 var(--pink);
+}
+
+.heroActions :global(.button--primary):hover,
+.quickstartCopy :global(.button--primary):hover {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #0f0f11;
+}
+
+.heroActions :global(.button--secondary) {
+  border-color: var(--cream);
+  color: var(--cream);
+  background: transparent;
+  box-shadow: 4px 4px 0 var(--pink);
+}
+
+.heroActions :global(.button--secondary):hover {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: #0f0f11;
+}
+
 .heroStats {
   display: flex;
   flex-wrap: wrap;
