@@ -1,0 +1,136 @@
+.page {
+  --ink: #0f0f11;
+  --cream: #f4ead5;
+  --pink: #f2a8bd;
+  --muted: #b8ae99;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 100vh;
+  padding: 3rem 1.25rem;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  width: min(100%, 42rem);
+  color: var(--muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+}
+
+.window {
+  width: min(100%, 42rem);
+  border: 2px solid var(--cream);
+  background: var(--ink);
+  box-shadow: 8px 8px 0 var(--pink);
+}
+
+.windowBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 2px solid var(--cream);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.windowButtons {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.windowButtons i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+}
+
+.body {
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  color: var(--cream);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  font-weight: 600;
+}
+
+.text {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.8;
+}
+
+.list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.list a {
+  color: var(--pink);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: underline;
+}
+
+.list span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.button {
+  padding: 0.65rem 1.2rem;
+  border: 2px solid var(--cream);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  box-shadow: 4px 4px 0 var(--pink);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--pink);
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 1.5rem 1rem;
+  }
+
+  .window {
+    box-shadow: 5px 5px 0 var(--pink);
+  }
+}

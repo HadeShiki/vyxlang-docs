@@ -1,6 +1,7 @@
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {darkPrismTheme, lightPrismTheme} from './src/prism/themes';
+import devTestPagesPlugin from './plugins/devTestPages';
 
 const config: Config = {
   title: 'Vyx',
@@ -23,6 +24,8 @@ const config: Config = {
     defaultLocale: 'en',
     locales: ['en'],
   },
+
+  plugins: [devTestPagesPlugin],
 
   presets: [
     [
