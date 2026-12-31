@@ -22,10 +22,17 @@ fn main() {
 }
 ```
 
+Output:
+
+```text
+main
+worker
+```
+
 - `spawn` takes a function call: `spawn worker(args);`.
-- The spawned call runs without blocking the current fiber.
+- `spawn` queues a new fiber and returns at once, so the current fiber keeps running.
 - `spawn` is a statement. It does not return a handle or a result value.
-- Fibers are cooperative. `yield;` gives the scheduler a chance to run other fibers:
+- Fibers are cooperative. The scheduler switches to another runnable fiber when the current fiber blocks on a channel or finishes. `yield;` returns control to the scheduler:
 
 ```vyx
 fn worker(): void {
@@ -45,9 +52,11 @@ Output:
 
 ```text
 main start
-worker done
 main done
+worker done
 ```
+
+In 0.0.1 the scheduler picks the current fiber again while it is still runnable, so `yield;` in `main` does not switch to the worker. The worker runs after `main` finishes. To let a worker run sooner, block the current fiber on a channel, as in the rendezvous example below.
 
 Limitations in 0.0.1:
 
@@ -124,7 +133,7 @@ After `chanClose(ch)`:
 
 - Values already sent and buffered are still received in order.
 - When the channel is empty and closed, `chanRecv(ch)` returns `nil`.
-- Sending on a closed channel has no effect.
+- In 0.0.1, `chanSend` does not check whether a channel is closed. A value sent after `chanClose(ch)` can still be buffered and received.
 
 The received value has an inferred type from the operation; declare channel parameters as `channel` (or `channel?` when optional).
 

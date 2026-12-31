@@ -17,10 +17,9 @@ print(len(a));
 print(a[0]);
 a[0] = 9;
 print(a[0]);
-print(a[99]);
 ```
 
-The last line is a runtime error (`array index out of bounds`). Arrays can be built with `[a, b, c]` or with `newArray(n)`:
+Reading past the end, such as `a[99]`, raises a runtime error (`array index out of bounds`). Arrays can be built with `[a, b, c]` or with `newArray(n)`:
 
 ```vyx
 let pair = newArray(2);
@@ -127,4 +126,4 @@ fn main() {
 - The `.vyx` extension is optional.
 - Bare names without a path resolve as packages through `vyx.pkg`.
 
-Read [Modules and packages](/docs/language/modules) for the full resolution order, caches, module and function attributes, manifest hooks, and the package store.
+Read [Modules and packages](/docs/language/modules) for the full resolution order, caches, module attributes, manifest hooks, and the package store.

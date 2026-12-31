@@ -13,11 +13,10 @@ Use `import` with a string path:
 
 ```vyx
 import "core.vyx";
-import "lib/helpers.vyx";
-import "greeting";
+import "io.vyx";
 
 fn main() {
-    println(greet("Vyx"));
+    println(strJoin(["Hello", "Vyx"], ", "));
 }
 ```
 
@@ -84,27 +83,7 @@ The analyzer validates attribute names and arguments. An unknown attribute or a 
 
 ## Function attributes
 
-Function attributes use the same syntax directly before `fn`:
-
-```vyx
-![deprecated("use add2 instead")]
-fn add(a: int, b: int): int {
-    return a + b;
-}
-
-![inline]
-fn add2(a: int, b: int): int {
-    return a + b;
-}
-```
-
-| Attribute | Arguments | Effect |
-| --- | --- | --- |
-| `![deprecated]` / `![deprecated("message")]` | Optional message | Emits a warning with the message at each call site. |
-| `![inline]` | None | Sets the inline hint on the function. |
-| `![pure]` | None | Marks the function as pure. |
-| `![export]` | None | Marks the function as exported. |
-| `![noinline]`, `![noreturn]`, `![nocapture]` | None | Accepted by the analyzer. |
+Vyx 0.0.1 supports only top-of-file module attributes, written as `![name(args)]`. Function-level attributes are not implemented in this release: the parser does not accept `![...]` before a function declaration, so attributes such as `![inline]`, `![deprecated]`, `![pure]`, and `![export]` cannot be used on functions yet.
 
 ## Packages
 
@@ -173,6 +152,33 @@ A hook that returns a value other than a string or bool is an error.
 
 ### Importing a package
 
+A package named `greeting` in the working directory has this layout:
+
+```text
+greeting/vyx.pkg
+greeting/src/greeting.vyx
+main.vyx
+```
+
+`greeting/vyx.pkg`:
+
+```vyx
+let name = "greeting"
+let version = "0.1.0"
+let deps = {}
+let sources = ["src"]
+```
+
+`greeting/src/greeting.vyx`:
+
+```vyx
+fn greet(name: string): string {
+    return "Hello, " + name;
+}
+```
+
+`main.vyx`:
+
 ```vyx
 import "greeting";
 
@@ -181,7 +187,13 @@ fn main() {
 }
 ```
 
-The resolver looks for `greeting/vyx.pkg`, stores the package, then loads `<store>/src/greeting.vyx`. A package under `greeting/1.0.0/vyx.pkg` also resolves when the dependency version is pinned.
+Run `vyx run main.vyx` from the folder that contains `greeting/`. The resolver looks for `greeting/vyx.pkg`, stores the package, then loads `<store>/src/greeting.vyx`. Output:
+
+```text
+Hello, Vyx
+```
+
+A package under `greeting/1.0.0/vyx.pkg` also resolves when the dependency version is pinned.
 
 ## Package commands
 

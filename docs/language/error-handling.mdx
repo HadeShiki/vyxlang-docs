@@ -9,10 +9,12 @@ Vyx separates mistakes the compiler finds while checking a program from faults t
 
 ## Compile-time errors
 
-The lexer, parser, and semantic analyzer report located diagnostics in the form `file:line:column`, with the source line and a caret under the problem:
+The lexer, parser, and semantic analyzer report located diagnostics in the form `error: file:line:column: message`, with the source line and a caret under the problem:
 
 ```text
-src/main.vyx:2:17: error: operator '+' cannot be used on string and i64
+error: src/main.vyx:1:13: operator '+' cannot be used on string and i64
+let s = "a" + 1;
+            ^
 ```
 
 Common compile-time errors:
@@ -38,12 +40,20 @@ vyx check hello.vyx
 
 For example, this file fails to compile because `42` is an integer:
 
-```vyx
+```text
 let bad: string = 42;
 print(bad);
 ```
 
-Shadowing a variable in a nested scope is allowed and produces a warning instead of an error. Calling a function marked with `![deprecated("...")]` also produces a warning.
+The compiler reports:
+
+```text
+error: src/main.vyx:1:1: cannot assign i64 to variable 'bad' of type string
+let bad: string = 42;
+^
+```
+
+Shadowing a variable in a nested scope is allowed and produces a warning instead of an error.
 
 ## Runtime errors
 
@@ -54,14 +64,7 @@ Some checks happen when the program runs:
 - Struct field index out of bounds.
 - Invalid operations on values that reach an operator at run time.
 
-An unhandled runtime error stops the program with a message, exits with a non-zero status, and prints any output produced before the fault:
-
-```vyx
-print([1][5]);
-print("unreached");
-```
-
-`unreached` never prints. Use `try`/`catch` when the program must recover instead of exiting.
+An unhandled runtime error stops the program with a message, exits with a non-zero status, and prints any output produced before the fault. For example, `print([1][5]);` exits with status 1 and reports `array index out of bounds`. In `print([1][5]); print("unreached");`, `unreached` never prints. Use `try`/`catch` when the program must recover instead of exiting.
 
 ## `try`/`catch`
 
@@ -83,8 +86,10 @@ print(strContains(caught, "out of bounds"));
 Output:
 
 ```text
-true
+1
 ```
+
+`print` writes a boolean as `1` or `0`.
 
 Rules:
 

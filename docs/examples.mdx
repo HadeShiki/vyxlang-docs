@@ -23,7 +23,7 @@ vyx run examples/hello.vyx
 | `examples/gfx_cube.vyx` | Opening a window and drawing a 3D cube with `gfx.vyx`. |
 | `examples/gfx_lib_2d.vyx` | 2D drawing with the `gfx_lib` module. |
 | `examples/gfx_lib_3d.vyx` | 3D scene with the `gfx_lib` module. |
-| `examples/example_pkg/` | Sample packages (`greeting`, `gfx_lib`, `hookdemo`) with `vyx.pkg` manifests. |
+| `examples/example_pkg/` | Sample packages and package layouts (`greeting`, `gfx_lib`, `hookdemo`). |
 
 The repository also has integration programs under `tests/integration/`, concurrency tests under `tests/concurrency/`, FFI demos under `tests/ffi/`, and a native module template under `tests/native_modules/`.
 
@@ -153,14 +153,14 @@ fn main(): void {
 }
 ```
 
-Output (worker order may vary):
+Output:
 
 ```text
 30
-true
+1
 ```
 
-`chan(0)` creates a rendezvous channel where a send waits for a receiver. `yield;` cooperatively gives up the current fiber's turn. See [Concurrency and native calls](/docs/language/concurrency-and-ffi) for details and limits.
+`print` writes a boolean as `1` or `0`, so the last line prints `1`. `chan(0)` creates a rendezvous channel where a send waits for a receiver. `yield;` returns control to the scheduler. See [Concurrency and native calls](/docs/language/concurrency-and-ffi) for details and limits.
 
 ## C libraries with `extern lib`
 
@@ -229,18 +229,20 @@ import "gfx.vyx";
 
 fn main() {
     let app = gfxOpen(640, 360, "Vyx");
-    while (!gfxShouldClose(app)) {
+    let frames = 0;
+    while (!gfxShouldClose(app) && frames < 120) {
         gfxPoll(app);
         gfxBeginFrame(app);
         gfxClear(app, 0.05, 0.05, 0.08, 1.0);
         gfxCircle(app, 320.0, 180.0, 60.0, 0.86, 0.15, 0.47);
         gfxEndFrame(app);
+        frames += 1;
     }
     gfxDestroy(app);
 }
 ```
 
-Set `VYX_GFX_HEADLESS=1` to run without a window. For higher-level 2D and 3D helpers, import the `gfx_lib` package.
+Set `VYX_GFX_HEADLESS=1` to run without a window. The frame limit lets this sample exit on its own; remove `frames < 120` to keep the window open until it is closed. For higher-level 2D and 3D helpers, import the `gfx_lib` package.
 
 ## Self-hosting
 
