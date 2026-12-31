@@ -1,6 +1,6 @@
-import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import {darkPrismTheme, lightPrismTheme} from './src/prism/themes';
 
 const config: Config = {
   title: 'Vyx',
@@ -112,25 +112,9 @@ const config: Config = {
       copyright: `Copyright © ${new Date().getFullYear()} Vyx. Built with Docusaurus.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: {
-        plain: {
-          color: '#f4ead5',
-          backgroundColor: '#0f0f11',
-        },
-        styles: [
-          {types: ['comment', 'prolog', 'doctype', 'cdata'], style: {color: '#8f8673', fontStyle: 'italic'}},
-          {types: ['punctuation'], style: {color: '#b8ae99'}},
-          {types: ['namespace'], style: {opacity: 0.7}},
-          {types: ['property', 'tag', 'constant', 'symbol', 'deleted'], style: {color: '#f2a8bd'}},
-          {types: ['boolean', 'number'], style: {color: '#f7bfcf'}},
-          {types: ['selector', 'attr-name', 'string', 'char', 'builtin', 'inserted'], style: {color: '#f4ead5'}},
-          {types: ['operator', 'entity', 'url', 'variable'], style: {color: '#f2a8bd'}},
-          {types: ['atrule', 'attr-value', 'function', 'class-name'], style: {color: '#ffd9e4'}},
-          {types: ['keyword'], style: {color: '#f2a8bd', fontWeight: 'bold'}},
-          {types: ['regex', 'important'], style: {color: '#ffd9e4'}},
-        ],
-      },
+      theme: lightPrismTheme,
+      darkTheme: darkPrismTheme,
+      additionalLanguages: ['bash', 'powershell', 'toml'],
     },
   } satisfies Preset.ThemeConfig,
 };

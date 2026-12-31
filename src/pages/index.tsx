@@ -2,48 +2,8 @@ import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import {features, heroStats, quickstartCommands, sampleCode} from '@site/src/data/homepage';
 import styles from './index.module.css';
-
-const sample = `struct Point { x: i32, y: i32 };
-
-fn sum(p: Point): i32 {
-    return p.x + p.y;
-}
-
-fn main() {
-    let p: Point;
-    p.x = 3;
-    p.y = 4;
-    print(sum(p));
-}`;
-
-type Feature = {
-  file: string;
-  title: string;
-  body: string;
-  icon: string;
-};
-
-const features: Feature[] = [
-  {
-    file: 'static.types',
-    title: 'Static where it counts',
-    body: 'Locals infer from their initializers. Parameters and returns are annotated, with structs, enums, optionals, closures, and generics checked before code runs.',
-    icon: '>_',
-  },
-  {
-    file: 'three.compilers',
-    title: 'One language, three compilers',
-    body: 'A register-based bytecode VM keeps startup quick. An LLVM backend emits native code. A compiler written in Vyx builds itself to a fixed point.',
-    icon: '[]',
-  },
-  {
-    file: 'stdlib.pkg',
-    title: 'Packages and runtime included',
-    body: 'vyx.pkg manifests are real Vyx source. The package store, a C runtime, and stdlib modules for math, strings, collections, files, time, and graphics ship with the compiler.',
-    icon: '##',
-  },
-];
 
 function Wave({className}: {className?: string}) {
   return (
@@ -95,18 +55,12 @@ export default function Home(): ReactNode {
                   </Link>
                 </div>
                 <dl className={styles.heroStats}>
-                  <div>
-                    <dt>0.0.1</dt>
-                    <dd>release</dd>
-                  </div>
-                  <div>
-                    <dt>VM + LLVM</dt>
-                    <dd>backends</dd>
-                  </div>
-                  <div>
-                    <dt>self-hosted</dt>
-                    <dd>compiler</dd>
-                  </div>
+                  {heroStats.map((stat) => (
+                    <div key={stat.value}>
+                      <dt>{stat.value}</dt>
+                      <dd>{stat.label}</dd>
+                    </div>
+                  ))}
                 </dl>
               </div>
 
@@ -121,7 +75,7 @@ export default function Home(): ReactNode {
                     </span>
                   </div>
                   <pre className={styles.code}>
-                    <code>{sample}</code>
+                    <code>{sampleCode}</code>
                   </pre>
                   <div className={styles.windowBar}>
                     <span className={styles.windowTitle}>RUN OK</span>
@@ -186,10 +140,7 @@ export default function Home(): ReactNode {
                   </span>
                 </div>
                 <pre className={styles.commands}>
-                  <code>{`$ vyx run hello.vyx
-$ vyx build hello.vyx -o hello.vxx
-$ vyx run-bundle hello.vxx
-$ vyx pkg init`}</code>
+                  <code>{quickstartCommands}</code>
                 </pre>
               </div>
             </div>
