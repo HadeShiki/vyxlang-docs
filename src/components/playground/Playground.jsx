@@ -97,13 +97,15 @@ export default function Playground() {
     return () => view.destroy();
   }, []);
 
-  const handleRun = () => {
-    setOutput(`To run this code, use the Vyx compiler locally:
-
-  vyx run your_file.vyx
-
-Example expected output:
-  Hello, Vyx`);
+  const handleCopy = () => {
+    if (viewRef.current) {
+      const code = viewRef.current.state.doc.toString();
+      navigator.clipboard.writeText(code).then(() => {
+        setOutput('Code copied to clipboard. Save it to a file and run:' + String.fromCharCode(10) + String.fromCharCode(10) + '  vyx run your_file.vyx');
+      }).catch(() => {
+        setOutput('Copy failed. Please select and copy manually.');
+      });
+    }
   };
 
   const handleClear = () => {
@@ -134,14 +136,14 @@ Example expected output:
       />
       <div style={{display: 'flex', gap: '8px', marginBottom: '12px'}}>
         <button
-          onClick={handleRun}
+          onClick={handleCopy}
           style={{
             flex: 1, padding: '8px 16px', background: '#ff6b9d',
             color: '#fff', border: 'none', borderRadius: '4px',
             cursor: 'pointer', fontSize: '14px'
           }}
         >
-          Run
+          Copy for local run
         </button>
         <button
           onClick={handleClear}
@@ -161,7 +163,7 @@ Example expected output:
           border: '1px solid #333'
         }}
       >
-        {output || 'Enter Vyx code above and click Run (or Clear to start over).'}
+        {output || 'Enter Vyx code above, then copy and run locally (or Clear to start over).'}
       </pre>
     </div>
   );
