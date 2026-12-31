@@ -52,11 +52,15 @@ export default function Playground() {
   const [output, setOutput] = useState('');
   const overlayRef = useRef(null);
   const textareaRef = useRef(null);
+  const gutterRef = useRef(null);
 
   const syncScroll = () => {
     if (overlayRef.current && textareaRef.current) {
       overlayRef.current.scrollTop = textareaRef.current.scrollTop;
       overlayRef.current.scrollLeft = textareaRef.current.scrollLeft;
+    }
+    if (gutterRef.current && textareaRef.current) {
+      gutterRef.current.scrollTop = textareaRef.current.scrollTop;
     }
   };
 
@@ -74,43 +78,61 @@ Example expected output:
     setOutput('');
   };
 
+  const NL = String.fromCharCode(10);
+  const lineCount = code ? code.split(NL).length : 1;
+  const lineNumbers = Array.from({length: lineCount}, (_, i) => i + 1).join(NL);
+
   return (
     <div style={{fontFamily: "'JetBrains Mono', monospace"}}>
       <h3>Vyx Playground</h3>
       <p style={{color: '#666', fontSize: '0.9em'}}>
         Actual execution requires the Vyx compiler installed locally. No code is sent to a server.
       </p>
-      <div style={{position: 'relative', width: '100%', height: '300px', marginBottom: '12px'}}>
-        {/* Overlay for syntax highlighting */}
+      <div style={{display: 'flex', width: '100%', height: '300px', marginBottom: '12px', border: '1px solid #333', borderRadius: '4px', overflow: 'hidden'}}>
+        {/* Line number gutter */}
         <div
-          ref={overlayRef}
+          ref={gutterRef}
           style={{
-            position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-            padding: '12px', fontSize: '14px', lineHeight: '1.5',
-            pointerEvents: 'none', overflow: 'hidden', whiteSpace: 'pre',
-            background: '#1a1a1a', color: '#f4ead5',
-            border: '1px solid #333', borderRadius: '4px',
-            zIndex: 0
+            width: '40px', height: '100%', padding: '12px 8px',
+            fontSize: '14px', lineHeight: '1.5', textAlign: 'right',
+            background: '#1a1a1a', color: '#6a737d', overflow: 'hidden',
+            userSelect: 'none', whiteSpace: 'pre', flexShrink: 0
           }}
-          dangerouslySetInnerHTML={{__html: highlightCode(code) + '\n'}}
-        />
-        {/* Transparent textarea on top */}
-        <textarea
-          ref={textareaRef}
-          value={code}
-          onChange={e => setCode(e.target.value)}
-          onScroll={syncScroll}
-          spellCheck={false}
-          style={{
-            position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-            width: '100%', height: '100%', fontSize: '14px', lineHeight: '1.5',
-            padding: '12px', border: '1px solid transparent', borderRadius: '4px',
-            background: 'transparent', color: 'transparent', caretColor: '#f4ead5',
-            resize: 'none', outline: 'none', zIndex: 1,
-            fontFamily: "'JetBrains Mono', monospace"
-          }}
-          placeholder="fn main() { print(Hello, Vyx); }"
-        />
+        >
+          {lineNumbers}
+        </div>
+        {/* Editor area */}
+        <div style={{position: 'relative', flex: 1, height: '100%'}}>
+          {/* Overlay for syntax highlighting */}
+          <div
+            ref={overlayRef}
+            style={{
+              position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+              padding: '12px', fontSize: '14px', lineHeight: '1.5',
+              pointerEvents: 'none', overflow: 'hidden', whiteSpace: 'pre',
+              background: '#1a1a1a', color: '#f4ead5',
+              zIndex: 0
+            }}
+            dangerouslySetInnerHTML={{__html: highlightCode(code) + String.fromCharCode(10)}}
+          />
+          {/* Transparent textarea on top */}
+          <textarea
+            ref={textareaRef}
+            value={code}
+            onChange={e => setCode(e.target.value)}
+            onScroll={syncScroll}
+            spellCheck={false}
+            style={{
+              position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+              width: '100%', height: '100%', fontSize: '14px', lineHeight: '1.5',
+              padding: '12px', border: 'none', borderRadius: '0',
+              background: 'transparent', color: 'transparent', caretColor: '#f4ead5',
+              resize: 'none', outline: 'none', zIndex: 1,
+              fontFamily: "'JetBrains Mono', monospace"
+            }}
+            placeholder="fn main() { print(Hello, Vyx); }"
+          />
+        </div>
       </div>
       <div style={{display: 'flex', gap: '8px', marginBottom: '12px'}}>
         <button
