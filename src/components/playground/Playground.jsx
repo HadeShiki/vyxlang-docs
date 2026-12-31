@@ -10,22 +10,38 @@ function highlightCode(text) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
-  // Highlight keywords
+
+  // Step 1: Extract strings and comments into placeholders so keywords/types
+  // inside them are not matched.
+  const placeholders = [];
+  const ph = (i) => String.fromCharCode(0) + 'PH_' + i + String.fromCharCode(0);
+
+  // Strings
+  html = html.replace(/"([^"]*)"/g, (match) => {
+    placeholders.push('<span style="color:#a5d6ff">' + match + '</span>');
+    return ph(placeholders.length - 1);
+  });
+  // Line comments
+  html = html.replace(/\/\/.*/g, (match) => {
+    placeholders.push('<span style="color:#6a737d">' + match + '</span>');
+    return ph(placeholders.length - 1);
+  });
+
+  // Step 2: Highlight keywords and types in the remaining code.
   VYX_KEYWORDS.forEach(kw => {
     const re = new RegExp('\b(' + kw + ')\b', 'g');
     html = html.replace(re, '<span style="color:#ff6b9d;font-weight:bold">$1</span>');
   });
-  // Highlight types
   VYX_TYPES.forEach(t => {
     const re = new RegExp('\b(' + t + ')\b', 'g');
     html = html.replace(re, '<span style="color:#79c0ff">$1</span>');
   });
-  // Highlight strings
-  html = html.replace(/"([^"]*)"/g, '<span style="color:#a5d6ff">"$1"</span>');
   // Highlight numbers
-  html = html.replace(/\b(\d+)\b/g, '<span style="color:#79c0ff">$1</span>');
-  // Highlight comments
-  html = html.replace(/\/\/.*/g, '<span style="color:#6a737d">$&</span>');
+  html = html.replace(/(\d+)/g, '<span style="color:#79c0ff">$1</span>');
+
+  // Step 3: Restore strings and comments.
+  const ph_re = new RegExp(String.fromCharCode(0) + 'PH_(\d+)' + String.fromCharCode(0), 'g');
+  html = html.replace(ph_re, (_, i) => placeholders[parseInt(i, 10)]);
   return html;
 }
 
