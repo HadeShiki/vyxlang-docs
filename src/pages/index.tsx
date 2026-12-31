@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
-import {features, heroStats, quickstartCommands, sampleCode} from '@site/src/data/homepage';
+import {features, heroStats, quickstartCommands} from '@site/src/data/homepage';
 import styles from './index.module.css';
 
 function Wave({className}: {className?: string}) {
@@ -62,31 +62,6 @@ export default function Home(): ReactNode {
                     </div>
                   ))}
                 </dl>
-              </div>
-
-              <div className={styles.heroVisual}>
-                <div className={styles.window}>
-                  <div className={styles.windowBar}>
-                    <span className={styles.windowTitle}>( HELLO.VYX )</span>
-                    <span className={styles.windowButtons} aria-hidden="true">
-                      <i />
-                      <i />
-                      <i className={styles.closeButton} />
-                    </span>
-                  </div>
-                  <pre className={styles.code}>
-                    <code>{sampleCode}</code>
-                  </pre>
-                  <div className={styles.windowBar}>
-                    <span className={styles.windowTitle}>RUN OK</span>
-                    <span className={styles.windowTitle}>
-                      OUTPUT: <b className={styles.outputValue}>7</b>
-                    </span>
-                  </div>
-                </div>
-                <p className={styles.windowNote}>
-                  vyx run hello.vyx / exits 0, prints 7
-                </p>
               </div>
             </div>
           </div>

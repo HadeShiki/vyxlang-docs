@@ -5,19 +5,6 @@ export type Feature = {
   icon: string;
 };
 
-export const sampleCode = `struct Point { x: i32, y: i32 };
-
-fn sum(p: Point): i32 {
-    return p.x + p.y;
-}
-
-fn main() {
-    let p: Point;
-    p.x = 3;
-    p.y = 4;
-    print(sum(p));
-}`;
-
 export const quickstartCommands = `$ vyx run hello.vyx
 $ vyx build hello.vyx -o hello.vxx
 $ vyx run-bundle hello.vxx
