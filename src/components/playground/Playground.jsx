@@ -9,31 +9,9 @@ const VYX_KEYWORDS = new Set(['fn', 'struct', 'let', 'print', 'if', 'else', 'ret
 const VYX_TYPES = new Set(['i32', 'i64', 'f32', 'f64', 'bool', 'string', 'Channel', 'Point']);
 
 const EXAMPLES = {
-  'Hello World': `fn main() {
-    print("Hello, Vyx");
-}`,
-  'Structs': `struct Point { x: i32, y: i32 };
-
-fn sum(p: Point): i32 {
-    return p.x + p.y;
-}
-
-fn main() {
-    let p: Point;
-    p.x = 3;
-    p.y = 4;
-    print(sum(p));
-}`,
-  'Channels': `fn worker(ch: Channel<i32>) {
-    chanSend(ch, 42);
-}
-
-fn main() {
-    let ch: Channel<i32> = chanNew<i32>();
-    spawn worker(ch);
-    let v: i32 = chanRecv(ch);
-    print(v);
-}`
+  'Hello World': `fn main() {\n    print("Hello, Vyx");\n}`,
+  'Structs': `struct Point { x: i32, y: i32 };\n\nfn sum(p: Point): i32 {\n    return p.x + p.y;\n}\n\nfn main() {\n    let p: Point;\n    p.x = 3;\n    p.y = 4;\n    print(sum(p));\n}`,
+  'Channels': `fn worker(ch: Channel<i32>) {\n    chanSend(ch, 42);\n}\n\nfn main() {\n    let ch: Channel<i32> = chanNew<i32>();\n    spawn worker(ch);\n    let v: i32 = chanRecv(ch);\n    print(v);\n}`
 };
 
 const vyxParser = {
@@ -77,10 +55,12 @@ const highlightStyle = HighlightStyle.define([
 ]);
 
 export default function Playground() {
-  const [output, setOutput] = useState('');
+  const [output, setOutput] = useState({ stdout: '', stderr: '', exitCode: null });
+  const [isRunning, setIsRunning] = useState(false);
   const [selectedExample, setSelectedExample] = useState('Hello World');
   const editorRef = useRef(null);
   const viewRef = useRef(null);
+  const abortControllerRef = useRef(null);
 
   useEffect(() => {
     if (!editorRef.current) return;
@@ -106,11 +86,9 @@ export default function Playground() {
     const view = new EditorView({ state, parent: editorRef.current });
     viewRef.current = view;
 
-    // Handle Ctrl+S / Cmd+S to prevent browser save dialog
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();
-        setOutput('Save locally: copy the code and save to a .vyx file, then run with vyx run.');
       }
     };
     document.addEventListener('keydown', handleKeyDown);
@@ -121,14 +99,46 @@ export default function Playground() {
     };
   }, []);
 
-  const handleCopy = () => {
-    if (viewRef.current) {
-      const code = viewRef.current.state.doc.toString();
-      navigator.clipboard.writeText(code).then(() => {
-        setOutput(`Code copied to clipboard. Save it to a file and run:\n\n  vyx run your_file.vyx`);
-      }).catch(() => {
-        setOutput('Copy failed. Please select and copy manually.');
+  const handleRun = async () => {
+    if (!viewRef.current) return;
+    const code = viewRef.current.state.doc.toString();
+    setIsRunning(true);
+    setOutput({ stdout: 'Running...', stderr: '', exitCode: null });
+
+    // Abort controller for timeout
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+    try {
+      const response = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      setOutput({
+        stdout: data.stdout || '',
+        stderr: data.stderr || '',
+        exitCode: data.exitCode ?? 0,
+      });
+    } catch (err) {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        setOutput({ stdout: '', stderr: 'Execution timed out (10s limit).', exitCode: 1 });
+      } else {
+        setOutput({ stdout: '', stderr: `Error: ${err.message}`, exitCode: 1 });
+      }
+    } finally {
+      setIsRunning(false);
+      abortControllerRef.current = null;
     }
   };
 
@@ -138,21 +148,7 @@ export default function Playground() {
         changes: { from: 0, to: viewRef.current.state.doc.length, insert: '' }
       });
     }
-    setOutput('');
-  };
-
-  const handleDownload = () => {
-    if (viewRef.current) {
-      const code = viewRef.current.state.doc.toString();
-      const blob = new Blob([code], { type: 'text/plain' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'main.vyx';
-      a.click();
-      URL.revokeObjectURL(url);
-      setOutput('Downloaded as main.vyx');
-    }
+    setOutput({ stdout: '', stderr: '', exitCode: null });
   };
 
   const handleLoadExample = (name) => {
@@ -168,7 +164,7 @@ export default function Playground() {
     <div style={{fontFamily: "'JetBrains Mono', monospace"}}>
       <h3>Vyx Playground</h3>
       <p style={{color: '#666', fontSize: '0.9em'}}>
-        Actual execution requires the Vyx compiler installed locally. No code is sent to a server.
+        Actual execution requires a backend API endpoint at POST /api/run. No code is sent to a server by default.
       </p>
       <div style={{marginBottom: '8px', display: 'flex', gap: '8px', alignItems: 'center'}}>
         <label style={{fontSize: '14px', color: '#f4ead5'}}>Example:</label>
@@ -188,24 +184,15 @@ export default function Playground() {
       />
       <div style={{display: 'flex', gap: '8px', marginBottom: '12px'}}>
         <button
-          onClick={handleCopy}
+          onClick={handleRun}
+          disabled={isRunning}
           style={{
-            flex: 1, padding: '8px 16px', background: '#ff6b9d',
+            flex: 1, padding: '8px 16px', background: isRunning ? '#999' : '#ff6b9d',
             color: '#fff', border: 'none', borderRadius: '4px',
-            cursor: 'pointer', fontSize: '14px'
+            cursor: isRunning ? 'not-allowed' : 'pointer', fontSize: '14px'
           }}
         >
-          Copy for local run
-        </button>
-        <button
-          onClick={handleDownload}
-          style={{
-            flex: 1, padding: '8px 16px', background: '#28a745',
-            color: '#fff', border: 'none', borderRadius: '4px',
-            cursor: 'pointer', fontSize: '14px'
-          }}
-        >
-          Download .vyx
+          {isRunning ? 'Running...' : 'Run'}
         </button>
         <button
           onClick={handleClear}
@@ -218,15 +205,37 @@ export default function Playground() {
           Clear
         </button>
       </div>
-      <pre
-        style={{
-          background: '#1a1a1a', color: '#f4ead5', padding: '12px',
-          borderRadius: '4px', fontSize: '14px', whiteSpace: 'pre-wrap',
-          border: '1px solid #333'
-        }}
-      >
-        {output || 'Enter Vyx code above, then copy/download and run locally (or Clear to start over).'}
-      </pre>
+      <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px'}}>
+        <div>
+          <h4 style={{margin: '0 0 4px 0', fontSize: '14px', color: '#f4ead5'}}>stdout</h4>
+          <pre
+            style={{
+              background: '#1a1a1a', color: '#f4ead5', padding: '12px',
+              borderRadius: '4px', fontSize: '14px', whiteSpace: 'pre-wrap',
+              border: '1px solid #333', minHeight: '60px', margin: 0
+            }}
+          >
+            {output.stdout || '(empty)'}
+          </pre>
+        </div>
+        <div>
+          <h4 style={{margin: '0 0 4px 0', fontSize: '14px', color: '#f4ead5'}}>stderr</h4>
+          <pre
+            style={{
+              background: '#1a1a1a', color: output.stderr ? '#ff6b9d' : '#f4ead5', padding: '12px',
+              borderRadius: '4px', fontSize: '14px', whiteSpace: 'pre-wrap',
+              border: '1px solid #333', minHeight: '60px', margin: 0
+            }}
+          >
+            {output.stderr || '(empty)'}
+          </pre>
+        </div>
+      </div>
+      {output.exitCode !== null && (
+        <div style={{marginTop: '8px', fontSize: '14px', color: output.exitCode === 0 ? '#28a745' : '#ff6b9d'}}>
+          Exit code: {output.exitCode}
+        </div>
+      )}
     </div>
   );
 }
