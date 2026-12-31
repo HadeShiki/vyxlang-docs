@@ -1,68 +1,101 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { EditorView, basicSetup } from 'codemirror';
+import { EditorState } from '@codemirror/state';
+import { StreamLanguage } from '@codemirror/language';
+import { tags } from '@lezer/highlight';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 
-const VYX_KEYWORDS = ['fn', 'struct', 'let', 'print', 'if', 'else', 'return', 'chan', 'spawn', 'recv', 'send', 'chanNew', 'chanSend', 'chanRecv'];
-const VYX_TYPES = ['i32', 'i64', 'f32', 'f64', 'bool', 'string', 'Channel', 'Point'];
+const VYX_KEYWORDS = new Set(['fn', 'struct', 'let', 'print', 'if', 'else', 'return', 'chan', 'spawn', 'recv', 'send', 'chanNew', 'chanSend', 'chanRecv']);
+const VYX_TYPES = new Set(['i32', 'i64', 'f32', 'f64', 'bool', 'string', 'Channel', 'Point']);
 
-function highlightCode(text) {
-  if (!text) return '';
-  // Escape HTML
-  let html = text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+const vyxParser = {
+  token(stream, state) {
+    // Skip whitespace
+    if (stream.eatSpace()) return null;
 
-  // Step 1: Extract strings and comments into placeholders so keywords/types
-  // inside them are not matched.
-  const placeholders = [];
-  const ph = (i) => String.fromCharCode(0) + 'PH_' + i + String.fromCharCode(0);
+    // Comments
+    if (stream.match('//')) {
+      stream.skipToEnd();
+      return 'comment';
+    }
 
-  // Strings
-  html = html.replace(/"([^"]*)"/g, (match) => {
-    placeholders.push('<span style="color:#a5d6ff">' + match + '</span>');
-    return ph(placeholders.length - 1);
-  });
-  // Line comments
-  html = html.replace(/\/\/.*/g, (match) => {
-    placeholders.push('<span style="color:#6a737d">' + match + '</span>');
-    return ph(placeholders.length - 1);
-  });
+    // Strings
+    if (stream.peek() === '"') {
+      stream.next();
+      while (!stream.eol()) {
+        if (stream.next() === '"') break;
+      }
+      return 'string';
+    }
 
-  // Step 2: Highlight keywords and types in the remaining code.
-  VYX_KEYWORDS.forEach(kw => {
-    const re = new RegExp('\b(' + kw + ')\b', 'g');
-    html = html.replace(re, '<span style="color:#ff6b9d;font-weight:bold">$1</span>');
-  });
-  VYX_TYPES.forEach(t => {
-    const re = new RegExp('\b(' + t + ')\b', 'g');
-    html = html.replace(re, '<span style="color:#79c0ff">$1</span>');
-  });
-  // Highlight numbers
-  html = html.replace(/(\d+)/g, '<span style="color:#79c0ff">$1</span>');
+    // Numbers
+    if (stream.match(/^[0-9]+/)) {
+      return 'number';
+    }
 
-  // Step 3: Restore strings and comments.
-  const ph_re = new RegExp(String.fromCharCode(0) + 'PH_(\d+)' + String.fromCharCode(0), 'g');
-  html = html.replace(ph_re, (_, i) => placeholders[parseInt(i, 10)]);
-  return html;
-}
+    // Identifiers / keywords / types
+    if (stream.match(/^[a-zA-Z_][a-zA-Z0-9_]*/)) {
+      const word = stream.current();
+      if (VYX_KEYWORDS.has(word)) return 'keyword';
+      if (VYX_TYPES.has(word)) return 'typeName';
+      return 'variableName';
+    }
+
+    // Operators and punctuation
+    if (stream.match(/^[{}()\[\],;:.]/)) {
+      return 'punctuation';
+    }
+    if (stream.match(/^[+\-*/%=<>!&|]+/)) {
+      return 'operator';
+    }
+
+    stream.next();
+    return null;
+  }
+};
+
+const vyxLanguage = StreamLanguage.define(vyxParser);
+
+const highlightStyle = HighlightStyle.define([
+  { tag: tags.keyword, color: '#ff6b9d', fontWeight: 'bold' },
+  { tag: tags.typeName, color: '#79c0ff' },
+  { tag: tags.string, color: '#a5d6ff' },
+  { tag: tags.number, color: '#79c0ff' },
+  { tag: tags.comment, color: '#6a737d' },
+  { tag: tags.variableName, color: '#f4ead5' },
+  { tag: tags.punctuation, color: '#f4ead5' },
+  { tag: tags.operator, color: '#ff6b9d' },
+]);
 
 export default function Playground() {
-  const [code, setCode] = useState(`fn main() {
-    print("Hello, Vyx");
-}`);
   const [output, setOutput] = useState('');
-  const overlayRef = useRef(null);
-  const textareaRef = useRef(null);
-  const gutterRef = useRef(null);
+  const editorRef = useRef(null);
+  const viewRef = useRef(null);
 
-  const syncScroll = () => {
-    if (overlayRef.current && textareaRef.current) {
-      overlayRef.current.scrollTop = textareaRef.current.scrollTop;
-      overlayRef.current.scrollLeft = textareaRef.current.scrollLeft;
-    }
-    if (gutterRef.current && textareaRef.current) {
-      gutterRef.current.scrollTop = textareaRef.current.scrollTop;
-    }
-  };
+  useEffect(() => {
+    if (!editorRef.current) return;
+
+    const state = EditorState.create({
+      doc: `fn main() {\n    print("Hello, Vyx");\n}`,
+      extensions: [
+        basicSetup,
+        vyxLanguage,
+        syntaxHighlighting(highlightStyle),
+        EditorView.theme({
+          '&': { background: '#1a1a1a', color: '#f4ead5', height: '300px' },
+          '.cm-content': { fontFamily: "'JetBrains Mono', monospace", fontSize: '14px' },
+          '.cm-gutters': { background: '#1a1a1a', color: '#6a737d', border: 'none' },
+          '.cm-activeLine': { background: 'transparent' },
+          '.cm-selectionBackground': { background: '#3a3a3a' },
+        }),
+      ],
+    });
+
+    const view = new EditorView({ state, parent: editorRef.current });
+    viewRef.current = view;
+
+    return () => view.destroy();
+  }, []);
 
   const handleRun = () => {
     setOutput(`To run this code, use the Vyx compiler locally:
@@ -74,13 +107,20 @@ Example expected output:
   };
 
   const handleClear = () => {
-    setCode('');
+    if (viewRef.current) {
+      viewRef.current.dispatch({
+        changes: { from: 0, to: viewRef.current.state.doc.length, insert: '' }
+      });
+    }
     setOutput('');
   };
 
-  const NL = String.fromCharCode(10);
-  const lineCount = code ? code.split(NL).length : 1;
-  const lineNumbers = Array.from({length: lineCount}, (_, i) => i + 1).join(NL);
+  const getCode = () => {
+    if (viewRef.current) {
+      return viewRef.current.state.doc.toString();
+    }
+    return '';
+  };
 
   return (
     <div style={{fontFamily: "'JetBrains Mono', monospace"}}>
@@ -88,52 +128,10 @@ Example expected output:
       <p style={{color: '#666', fontSize: '0.9em'}}>
         Actual execution requires the Vyx compiler installed locally. No code is sent to a server.
       </p>
-      <div style={{display: 'flex', width: '100%', height: '300px', marginBottom: '12px', border: '1px solid #333', borderRadius: '4px', overflow: 'hidden'}}>
-        {/* Line number gutter */}
-        <div
-          ref={gutterRef}
-          style={{
-            width: '40px', height: '100%', padding: '12px 8px',
-            fontSize: '14px', lineHeight: '1.5', textAlign: 'right',
-            background: '#1a1a1a', color: '#6a737d', overflow: 'hidden',
-            userSelect: 'none', whiteSpace: 'pre', flexShrink: 0
-          }}
-        >
-          {lineNumbers}
-        </div>
-        {/* Editor area */}
-        <div style={{position: 'relative', flex: 1, height: '100%'}}>
-          {/* Overlay for syntax highlighting */}
-          <div
-            ref={overlayRef}
-            style={{
-              position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-              padding: '12px', fontSize: '14px', lineHeight: '1.5',
-              pointerEvents: 'none', overflow: 'hidden', whiteSpace: 'pre',
-              background: '#1a1a1a', color: '#f4ead5',
-              zIndex: 0
-            }}
-            dangerouslySetInnerHTML={{__html: highlightCode(code) + String.fromCharCode(10)}}
-          />
-          {/* Transparent textarea on top */}
-          <textarea
-            ref={textareaRef}
-            value={code}
-            onChange={e => setCode(e.target.value)}
-            onScroll={syncScroll}
-            spellCheck={false}
-            style={{
-              position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-              width: '100%', height: '100%', fontSize: '14px', lineHeight: '1.5',
-              padding: '12px', border: 'none', borderRadius: '0',
-              background: 'transparent', color: 'transparent', caretColor: '#f4ead5',
-              resize: 'none', outline: 'none', zIndex: 1,
-              fontFamily: "'JetBrains Mono', monospace"
-            }}
-            placeholder="fn main() { print(Hello, Vyx); }"
-          />
-        </div>
-      </div>
+      <div
+        ref={editorRef}
+        style={{border: '1px solid #333', borderRadius: '4px', marginBottom: '12px'}}
+      />
       <div style={{display: 'flex', gap: '8px', marginBottom: '12px'}}>
         <button
           onClick={handleRun}
