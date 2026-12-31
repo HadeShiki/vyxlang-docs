@@ -1,0 +1,334 @@
+.page {
+  --ink: #0f0f11;
+  --cream: #f4ead5;
+  --pink: #f2a8bd;
+  --muted: #b8ae99;
+  --line: rgba(244, 234, 213, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  min-height: 100vh;
+  padding: 3rem 1.25rem;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  width: min(100%, 42rem);
+  color: var(--muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+}
+
+.window {
+  width: min(100%, 42rem);
+  border: 2px solid var(--cream);
+  background: var(--ink);
+  box-shadow: 8px 8px 0 var(--pink);
+}
+
+.windowBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 2px solid var(--cream);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.windowButtons {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.windowButtons i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+}
+
+.windowButtons i:first-child {
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.windowButtons i:nth-child(2) {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--cream), inset 0 0 0 4px var(--ink);
+}
+
+.closeButton {
+  background:
+    linear-gradient(45deg, transparent 42%, var(--ink) 42%, var(--ink) 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--ink) 42%, var(--ink) 58%, transparent 58%),
+    var(--cream) !important;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.75rem 1.5rem 1.5rem;
+  text-align: center;
+}
+
+.spinnerWrap {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.5rem;
+}
+
+.spinner {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  animation: vyxSpin 1.1s steps(8, end) infinite;
+}
+
+.spinner span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  background: var(--pink);
+}
+
+.spinner span:nth-child(2n) {
+  background: var(--cream);
+}
+
+.spinner span:nth-child(odd) {
+  opacity: 0.55;
+}
+
+@keyframes vyxSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.code {
+  margin: 0;
+  color: var(--pink);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.title {
+  margin: 0.35rem 0 0.9rem;
+  color: var(--cream);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.message {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.8;
+}
+
+.detail {
+  width: 100%;
+  max-width: 32rem;
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border: 2px dashed var(--line);
+  color: var(--pink);
+  font-family: inherit;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.reconnect {
+  width: 100%;
+  max-width: 32rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--line);
+  text-align: left;
+}
+
+.reconnectRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 0.9rem;
+  margin-bottom: 0.55rem;
+  color: var(--cream);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+
+.blink {
+  color: var(--cream);
+  animation: vyxBlink 1s steps(2, start) infinite;
+}
+
+@keyframes vyxBlink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.bar {
+  height: 14px;
+  padding: 2px;
+  border: 2px solid var(--cream);
+  background: var(--ink);
+}
+
+.barFill {
+  height: 100%;
+  background: var(--pink);
+  transition: width 1s linear;
+}
+
+.retryButton {
+  margin-top: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 2px solid var(--pink);
+  background: transparent;
+  color: var(--pink);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.retryButton:hover:not(:disabled) {
+  background: var(--pink);
+  color: var(--ink);
+}
+
+.retryButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 1.5rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.2rem;
+  border: 2px solid var(--cream);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--pink);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.primaryButton {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.secondaryButton {
+  background: transparent;
+  color: var(--cream);
+}
+
+.primaryButton:hover,
+.secondaryButton:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--pink);
+  text-decoration: none;
+}
+
+.secondaryButton:hover {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.footNote {
+  margin: 1.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+}
+
+.brand {
+  margin: 0;
+  color: var(--cream);
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+
+  .blink {
+    animation: none;
+  }
+
+  .barFill,
+  .primaryButton,
+  .secondaryButton {
+    transition: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 1.5rem 1rem;
+  }
+
+  .window {
+    box-shadow: 5px 5px 0 var(--pink);
+  }
+
+  .body {
+    padding: 1.25rem 1rem 1.25rem;
+  }
+
+  .reconnectRow {
+    font-size: 0.72rem;
+  }
+}
