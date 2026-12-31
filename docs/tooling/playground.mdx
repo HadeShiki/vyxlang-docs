@@ -6,34 +6,16 @@ sidebar_position: 6
 # Playground
 
 :::note
-This playground runs Vyx code **in your browser** without installing the compiler.
+Browser execution requires a WebAssembly build of the Vyx compiler. This is **not yet available**. The snippets below show expected output when run with `vyx run`.
 :::
 
-## Try it
+## Try it locally
 
-<div id="vyx-playground">
-  <textarea id="vyx-code" rows={12} cols={80} placeholder="fn main() {
-    print(&quot;Hello, Vyx&quot;);
-}" style={{width:'100%',fontFamily:'monospace',fontSize:'14px',padding:'12px',border:'1px solid #ccc',borderRadius:'4px',background:'#1a1a1a',color:'#f4ead5'}}></textarea>
-  <br/>
-  <button id="vyx-run" style={{marginTop:'8px',padding:'8px 16px',background:'#ff6b9d',color:'#fff',border:'none',borderRadius:'4px',cursor:'pointer'}}>Run</button>
-  <pre id="vyx-output" style={{marginTop:'8px',padding:'12px',background:'#1a1a1a',color:'#f4ead5',borderRadius:'4px',minHeight:'60px',whiteSpace:'pre-wrap'}}></pre>
-</div>
+Save any snippet to a file and run it:
 
-<script dangerouslySetInnerHTML={{__html: `
-  (function() {
-    var btn = document.getElementById('vyx-run');
-    var code = document.getElementById('vyx-code');
-    var out = document.getElementById('vyx-output');
-    if (!btn || !code || !out) return;
-    btn.addEventListener('click', function() {
-      out.textContent = 'Running...';
-      setTimeout(function() {
-        out.textContent = 'Note: Browser execution requires the Vyx compiler compiled to WebAssembly.\n\nTo run this code locally:\n  vyx run your_file.vyx\n\nExample expected output:\n  Hello, Vyx';
-      }, 300);
-    });
-  })();
-`}} />
+```bash
+vyx run hello.vyx
+```
 
 ## Example snippets
 
@@ -43,6 +25,11 @@ This playground runs Vyx code **in your browser** without installing the compile
 fn main() {
     print("Hello, Vyx");
 }
+```
+
+**Expected output:**
+```
+Hello, Vyx
 ```
 
 ### Structs and functions
@@ -62,6 +49,11 @@ fn main() {
 }
 ```
 
+**Expected output:**
+```
+7
+```
+
 ### Channels
 
 ```vyx
@@ -75,6 +67,11 @@ fn main() {
     let v: i32 = chanRecv(ch);
     print(v);
 }
+```
+
+**Expected output:**
+```
+42
 ```
 
 ## Roadmap
