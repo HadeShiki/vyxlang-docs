@@ -5,7 +5,7 @@ import {darkPrismTheme, lightPrismTheme} from './src/prism/themes';
 const config: Config = {
   title: 'Vyx',
   tagline: 'A statically typed, embeddable scripting language with a fast bytecode VM.',
-  favicon: 'img/favicon.svg',
+  favicon: 'img/favicon.svg?v=2',
 
   future: {
     v4: true,
