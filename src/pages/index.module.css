@@ -768,7 +768,8 @@
 
 @media (max-width: 560px) {
   .heroBadges { display: none; }
-  .heroCat { display: none; }
+  .heroCats { position: absolute; right: 2rem; top: 2rem; opacity: 0.9; display: flex; gap: 0.5rem; }
+  .heroCats > * { opacity: 0.8; }
   .heroWindow,
   .heroWindow:hover {
     transform: none;
