@@ -4,6 +4,7 @@
   --pink: #f2a8bd;
   --muted: #b8ae99;
   --line: rgba(244, 234, 213, 0.24);
+  --title-sheen: #ffe3ed;
   background: var(--ink);
   color: var(--cream);
   font-family: var(--ifm-font-family-base);
@@ -96,7 +97,7 @@
 .quickstartCopy :global(.button--primary) {
   background: var(--cream);
   border-color: var(--cream);
-  color: #0f0f11;
+  color: var(--ink);
   box-shadow: 4px 4px 0 var(--pink);
 }
 
@@ -104,7 +105,7 @@
 .quickstartCopy :global(.button--primary):hover {
   background: var(--pink);
   border-color: var(--pink);
-  color: #0f0f11;
+  color: var(--ink);
 }
 
 .heroActions :global(.button--secondary) {
@@ -117,7 +118,7 @@
 .heroActions :global(.button--secondary):hover {
   background: var(--cream);
   border-color: var(--cream);
-  color: #0f0f11;
+  color: var(--ink);
 }
 
 .heroStats {
@@ -151,7 +152,8 @@
 .window {
   min-width: 0;
   border: 2px solid var(--cream);
-  background: var(--ink);
+  background: #0f0f11;
+  color: #f4ead5;
   box-shadow: 8px 8px 0 var(--pink);
 }
 
@@ -164,6 +166,51 @@
   border-bottom: 2px solid var(--cream);
   background: var(--cream);
   color: var(--ink);
+}
+
+/* Code windows keep the dark terminal palette in both themes */
+.window .windowBar {
+  border-color: #f4ead5;
+  background: #f4ead5;
+  color: #0f0f11;
+}
+
+.window .windowBodyBar {
+  border-top-color: #f4ead5;
+}
+
+.window .windowButtons i {
+  border-color: #0f0f11;
+  background: #f4ead5;
+}
+
+.window .windowButtons i:first-child {
+  box-shadow: inset 0 -3px 0 #0f0f11;
+}
+
+.window .windowButtons i:nth-child(2) {
+  box-shadow: inset 0 0 0 2px #f4ead5, inset 0 0 0 4px #0f0f11;
+}
+
+.window .closeButton {
+  background:
+    linear-gradient(45deg, transparent 42%, #0f0f11 42%, #0f0f11 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, #0f0f11 42%, #0f0f11 58%, transparent 58%),
+    #f4ead5 !important;
+}
+
+.window .code,
+.window .commands {
+  background: #0f0f11;
+  color: #f4ead5;
+}
+
+.window .tokKeyword {
+  color: #f2a8bd;
+}
+
+.window .cursor {
+  background: #f2a8bd;
 }
 
 .window > pre:last-child,
@@ -630,10 +677,10 @@
 .ticker {
   position: relative;
   overflow: hidden;
-  border-top: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
-  background: var(--pink);
-  color: var(--ink);
+  border-top: 2px solid #0f0f11;
+  border-bottom: 2px solid #0f0f11;
+  background: #f2a8bd;
+  color: #0f0f11;
   padding: 0.55rem 0;
 }
 
@@ -663,7 +710,7 @@
 
 .tickerDot {
   font-size: 0.55rem;
-  color: var(--cream);
+  color: #f4ead5;
 }
 
 @keyframes vyx-marquee {
@@ -800,7 +847,7 @@
       100deg,
       var(--cream) 0%,
       var(--cream) 38%,
-      #ffe3ed 50%,
+      var(--title-sheen) 50%,
       var(--cream) 62%,
       var(--cream) 100%
     );
@@ -970,4 +1017,60 @@
 
 .codeLine:hover::before {
   opacity: 1;
+}
+
+/* ===== Light theme ===== */
+:global([data-theme='light']) .page {
+  --ink: #f4ead5;
+  --cream: #0f0f11;
+  --pink: #c2185b;
+  --muted: #574f42;
+  --line: rgba(15, 15, 17, 0.22);
+  --title-sheen: #d6336c;
+  background: var(--ink);
+  color: var(--cream);
+}
+
+:global([data-theme='light']) .page::before {
+  background-image:
+    radial-gradient(760px 540px at 12% 6%, rgba(219, 39, 119, 0.12), transparent 65%),
+    radial-gradient(680px 520px at 88% 30%, rgba(242, 168, 189, 0.24), transparent 62%),
+    radial-gradient(560px 460px at 55% 92%, rgba(219, 39, 119, 0.08), transparent 66%),
+    radial-gradient(circle at 1px 1px, rgba(15, 15, 17, 0.10) 1px, transparent 1.5px);
+}
+
+:global([data-theme='light']) .page::after {
+  opacity: 0.04;
+}
+
+:global([data-theme='light']) .feature {
+  background: #fbf5e8;
+}
+
+:global([data-theme='light']) .feature::after {
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+}
+
+:global([data-theme='light']) .window .codeLine::before {
+  color: #f2a8bd;
+}
+
+:global([data-theme='light']) .window .windowButtons i:first-child {
+  box-shadow: inset 0 -3px 0 #0f0f11;
+}
+
+:global([data-theme='light']) .window .windowButtons i:nth-child(2) {
+  box-shadow: inset 0 0 0 2px #f4ead5, inset 0 0 0 4px #0f0f11;
+}
+
+:global([data-theme='light']) .heroBadgeA,
+:global([data-theme='light']) .heroBadgeC {
+  border-color: #0f0f11;
+  color: #f4ead5;
+  box-shadow: 3px 3px 0 #0f0f11;
+}
+
+:global([data-theme='light']) .heroBadgeB {
+  border-color: #0f0f11;
+  box-shadow: 3px 3px 0 #c2185b;
 }

@@ -45,14 +45,14 @@ const vyxParser = {
 const vyxLanguage = StreamLanguage.define(vyxParser);
 
 const highlightStyle = HighlightStyle.define([
-  { tag: tags.keyword, color: '#ff6b9d', fontWeight: 'bold' },
-  { tag: tags.typeName, color: '#79c0ff' },
-  { tag: tags.string, color: '#a5d6ff' },
-  { tag: tags.number, color: '#79c0ff' },
-  { tag: tags.comment, color: '#6a737d' },
-  { tag: tags.variableName, color: '#f4ead5' },
-  { tag: tags.punctuation, color: '#f4ead5' },
-  { tag: tags.operator, color: '#ff6b9d' },
+  { tag: tags.keyword, color: 'var(--pg-code-keyword)', fontWeight: 'bold' },
+  { tag: tags.typeName, color: 'var(--pg-code-type)' },
+  { tag: tags.string, color: 'var(--pg-code-string)' },
+  { tag: tags.number, color: 'var(--pg-code-number)' },
+  { tag: tags.comment, color: 'var(--pg-code-comment)' },
+  { tag: tags.variableName, color: 'var(--pg-code-text)' },
+  { tag: tags.punctuation, color: 'var(--pg-code-text)' },
+  { tag: tags.operator, color: 'var(--pg-code-keyword)' },
 ]);
 
 const STORAGE_KEY = 'vyx-playground-code';
@@ -115,22 +115,22 @@ export default function Playground() {
           }
         }),
         EditorView.theme({
-          '&': { background: '#1a1a1a', color: '#f4ead5', height: '100%' },
+          '&': { background: 'var(--pg-editor-bg)', color: 'var(--pg-editor-text)', height: '100%' },
           '.cm-content': { fontFamily: "'JetBrains Mono', monospace", fontSize: '14px' },
-          '.cm-gutters': { background: '#1a1a1a', color: '#f2a8bd', border: 'none' },
+          '.cm-gutters': { background: 'var(--pg-editor-bg)', color: 'var(--pg-editor-gutter)', border: 'none' },
           '.cm-lineNumbers .cm-gutterElement': {
-            color: '#f2a8bd',
+            color: 'var(--pg-editor-gutter)',
             opacity: '0.85',
             padding: '0 8px 0 10px',
           },
           '.cm-activeLine': { background: 'transparent' },
           '.cm-activeLineGutter': {
             background: 'transparent',
-            color: '#ffe3ed',
+            color: 'var(--pg-editor-text)',
           },
-          '.cm-selectionBackground': { background: '#3a3a3a' },
-          '.cm-cursor': { borderLeftColor: '#f4ead5' },
-          '.cm-focused .cm-selectionBackground': { background: '#3a3a3a' },
+          '.cm-selectionBackground': { background: 'var(--pg-editor-selection)' },
+          '.cm-cursor': { borderLeftColor: 'var(--pg-editor-cursor)' },
+          '.cm-focused .cm-selectionBackground': { background: 'var(--pg-editor-selection)' },
         }),
       ],
     });
