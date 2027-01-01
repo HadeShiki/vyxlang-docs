@@ -64,6 +64,7 @@ export default function Playground() {
   const editorRef = useRef(null);
   const viewRef = useRef(null);
   const abortControllerRef = useRef(null);
+  const runRef = useRef(null);
 
   useEffect(() => {
     if (!editorRef.current) return;
@@ -75,7 +76,7 @@ export default function Playground() {
         vyxLanguage,
         syntaxHighlighting(highlightStyle),
         EditorView.theme({
-          '&': { background: '#1a1a1a', color: '#f4ead5', height: '300px' },
+          '&': { background: '#1a1a1a', color: '#f4ead5', height: '100%' },
           '.cm-content': { fontFamily: "'JetBrains Mono', monospace", fontSize: '14px' },
           '.cm-gutters': { background: '#1a1a1a', color: '#6a737d', border: 'none' },
           '.cm-activeLine': { background: 'transparent' },
@@ -93,6 +94,10 @@ export default function Playground() {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();
       }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (runRef.current) runRef.current();
+      }
     };
     document.addEventListener('keydown', handleKeyDown);
 
@@ -106,7 +111,7 @@ export default function Playground() {
     if (!viewRef.current) return;
     const code = viewRef.current.state.doc.toString();
     setIsRunning(true);
-    setOutput({ stdout: 'Running...', stderr: '', exitCode: null });
+    setOutput({ stdout: '', stderr: '', exitCode: null });
 
     // Abort controller for timeout
     const controller = new AbortController();
@@ -153,6 +158,8 @@ export default function Playground() {
     }
   };
 
+  runRef.current = handleRun;
+
   const handleClear = () => {
     if (viewRef.current) {
       viewRef.current.dispatch({
@@ -171,82 +178,79 @@ export default function Playground() {
     }
   };
 
+  const handleDownload = () => {
+    if (!viewRef.current) return;
+    const code = viewRef.current.state.doc.toString();
+    const blob = new Blob([code], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'main.vyx';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <div style={{fontFamily: "'JetBrains Mono', monospace"}}>
-      <h3>Vyx Playground</h3>
-      <p style={{color: '#666', fontSize: '0.9em'}}>
-        Code is sent to the playground backend at <code>{apiUrl}</code> and executed with the Vyx compiler (10 second limit).
-      </p>
-      <div style={{marginBottom: '8px', display: 'flex', gap: '8px', alignItems: 'center'}}>
-        <label style={{fontSize: '14px', color: '#f4ead5'}}>Example:</label>
-        <select
-          value={selectedExample}
-          onChange={e => handleLoadExample(e.target.value)}
-          style={{padding: '4px 8px', background: '#1a1a1a', color: '#f4ead5', border: '1px solid #333', borderRadius: '4px', fontSize: '14px'}}
-        >
-          {Object.keys(EXAMPLES).map(name => (
-            <option key={name} value={name}>{name}</option>
-          ))}
-        </select>
-      </div>
-      <div
-        ref={editorRef}
-        style={{border: '1px solid #333', borderRadius: '4px', marginBottom: '12px'}}
-      />
-      <div style={{display: 'flex', gap: '8px', marginBottom: '12px'}}>
-        <button
-          onClick={handleRun}
-          disabled={isRunning}
-          style={{
-            flex: 1, padding: '8px 16px', background: isRunning ? '#999' : '#ff6b9d',
-            color: '#fff', border: 'none', borderRadius: '4px',
-            cursor: isRunning ? 'not-allowed' : 'pointer', fontSize: '14px'
-          }}
-        >
-          {isRunning ? 'Running...' : 'Run'}
-        </button>
-        <button
-          onClick={handleClear}
-          style={{
-            flex: 1, padding: '8px 16px', background: '#6c757d',
-            color: '#fff', border: 'none', borderRadius: '4px',
-            cursor: 'pointer', fontSize: '14px'
-          }}
-        >
-          Clear
-        </button>
-      </div>
-      <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px'}}>
-        <div>
-          <h4 style={{margin: '0 0 4px 0', fontSize: '14px', color: '#f4ead5'}}>stdout</h4>
-          <pre
-            style={{
-              background: '#1a1a1a', color: '#f4ead5', padding: '12px',
-              borderRadius: '4px', fontSize: '14px', whiteSpace: 'pre-wrap',
-              border: '1px solid #333', minHeight: '60px', margin: 0
-            }}
+    <div className="vyx-playground">
+      <div className="vyx-playground__bar">
+        <span className="vyx-playground__brand">Vyx Playground</span>
+        <div className="vyx-playground__actions">
+          <select
+            className="vyx-playground__select"
+            value={selectedExample}
+            onChange={(e) => handleLoadExample(e.target.value)}
+            aria-label="Load example"
           >
-            {output.stdout || '(empty)'}
-          </pre>
-        </div>
-        <div>
-          <h4 style={{margin: '0 0 4px 0', fontSize: '14px', color: '#f4ead5'}}>stderr</h4>
-          <pre
-            style={{
-              background: '#1a1a1a', color: output.stderr ? '#ff6b9d' : '#f4ead5', padding: '12px',
-              borderRadius: '4px', fontSize: '14px', whiteSpace: 'pre-wrap',
-              border: '1px solid #333', minHeight: '60px', margin: 0
-            }}
+            {Object.keys(EXAMPLES).map((name) => (
+              <option key={name} value={name}>{name}</option>
+            ))}
+          </select>
+          <button
+            className="vyx-playground__btn vyx-playground__btn--run"
+            onClick={handleRun}
+            disabled={isRunning}
           >
-            {output.stderr || '(empty)'}
-          </pre>
+            {isRunning ? 'Running...' : 'Run'}
+          </button>
+          <button className="vyx-playground__btn" onClick={handleClear}>Clear</button>
+          <button className="vyx-playground__btn" onClick={handleDownload}>Download</button>
         </div>
       </div>
-      {output.exitCode !== null && (
-        <div style={{marginTop: '8px', fontSize: '14px', color: output.exitCode === 0 ? '#28a745' : '#ff6b9d'}}>
-          Exit code: {output.exitCode}
+      <div className="vyx-playground__split">
+        <div className="vyx-playground__pane">
+          <div className="vyx-playground__pane-header">
+            <span>main.vyx</span>
+            <span className="vyx-playground__hint">Ctrl+Enter to run</span>
+          </div>
+          <div ref={editorRef} className="vyx-playground__editor" />
         </div>
-      )}
+        <div className="vyx-playground__pane">
+          <div className="vyx-playground__pane-header">
+            <span>Output</span>
+            {output.exitCode !== null && (
+              <span className={output.exitCode === 0 ? 'vyx-playground__badge vyx-playground__badge--ok' : 'vyx-playground__badge vyx-playground__badge--err'}>
+                exit {output.exitCode}
+              </span>
+            )}
+          </div>
+          <div className="vyx-playground__output">
+            {output.stderr ? (
+              <pre className="vyx-playground__stderr">{output.stderr}</pre>
+            ) : null}
+            {output.stdout ? (
+              <pre className="vyx-playground__stdout">{output.stdout}</pre>
+            ) : null}
+            {!output.stdout && !output.stderr ? (
+              <div className="vyx-playground__placeholder">
+                {isRunning ? 'Running...' : 'Press Run to execute your Vyx code.'}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+      <div className="vyx-playground__footer">
+        Backend: {apiUrl} (10 second limit)
+      </div>
     </div>
   );
 }

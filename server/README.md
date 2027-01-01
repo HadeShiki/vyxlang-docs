@@ -31,7 +31,7 @@ The server listens on `http://127.0.0.1:8787` by default.
 | `PORT` | `8787` | Port to listen on. |
 | `HOST` | `0.0.0.0` | Address to bind. |
 | `VYX_BIN` | `vyx` | Path to the Vyx compiler executable. |
-| `RUN_TIMEOUT_MS` | `10000` | Kill a run after this many microseconds (max 60000). |
+| `RUN_TIMEOUT_MS` | `10000` | Kill a run after this many milliseconds (max 60000). |
 | `MAX_CODE_BYTES` | `65536` | Maximum code size. |
 | `MAX_OUTPUT_BYTES` | `131072` | Maximum captured stdout/stderr size. |
 | `MAX_CONCURRENT` | `2` | Maximum simultaneous runs. |

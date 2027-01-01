@@ -21,16 +21,26 @@ const ALLOWED_ORIGINS = (
 
 let active = 0;
 
+function isAllowedOrigin(origin) {
+  if (ALLOWED_ORIGINS.includes('*')) return true;
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  try {
+    const u = new URL(origin);
+    if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return true;
+  } catch {}
+  return false;
+}
+
 function corsHeaders(origin) {
   const allowAll = ALLOWED_ORIGINS.includes('*');
-  const allow = allowAll || (origin && ALLOWED_ORIGINS.includes(origin));
   const headers = {
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
-  if (allow) headers['Access-Control-Allow-Origin'] = allowAll ? '*' : origin;
+  if (isAllowedOrigin(origin)) headers['Access-Control-Allow-Origin'] = allowAll ? '*' : origin;
   return headers;
 }
 
