@@ -307,9 +307,6 @@ export default function Playground() {
           </div>
         </div>
       </div>
-      <div className="vyx-playground__footer">
-        Backend: {apiUrl} (10 second limit)
-      </div>
     </div>
   );
 }

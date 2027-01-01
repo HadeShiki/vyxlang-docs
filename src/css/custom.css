@@ -512,10 +512,7 @@ code {
 .vyx-playground__badge { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
 .vyx-playground__badge--ok { background: #1d3b26; color: #67e08a; }
 .vyx-playground__badge--err { background: #4a1f2d; color: #ff6b9d; }
-.vyx-playground__footer {
-  padding: 6px 12px; font-size: 11px; color: #6a737d; background: #161616;
-  border-top: 1px solid #333; word-break: break-all;
-}
+
 @media (max-width: 768px) {
   .vyx-playground__split { grid-template-columns: 1fr; }
   .vyx-playground__pane + .vyx-playground__pane { border-left: none; border-top: 1px solid #333; }
