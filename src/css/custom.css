@@ -1006,3 +1006,48 @@ body::after {
     transition: none;
   }
 }
+
+/* ===== Code block line numbers with pink glow ===== */
+.theme-code-block pre code {
+  counter-reset: vyx-line;
+}
+
+.theme-code-block pre .token-line {
+  counter-increment: vyx-line;
+  position: relative;
+  padding-left: 3.1rem;
+}
+
+.theme-code-block pre .token-line::before {
+  content: counter(vyx-line);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.1rem;
+  text-align: right;
+  color: var(--vyx-pink);
+  opacity: 0.82;
+  text-shadow: 0 0 8px rgba(242, 168, 189, 0.55);
+  border-right: 1px solid rgba(242, 168, 189, 0.28);
+  box-shadow: 1px 0 8px rgba(242, 168, 189, 0.18);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.theme-code-block pre .token-line:hover::before {
+  opacity: 1;
+  text-shadow: 0 0 10px rgba(242, 168, 189, 0.9);
+}
+
+/* Playground editor gutter: glowing pink line numbers + separator */
+.cm-editor .cm-lineNumbers .cm-gutterElement {
+  color: var(--vyx-pink);
+  text-shadow: 0 0 8px rgba(242, 168, 189, 0.55);
+  opacity: 0.85;
+}
+
+.cm-editor .cm-gutters {
+  border-right: 1px solid rgba(242, 168, 189, 0.28) !important;
+  box-shadow: 1px 0 8px rgba(242, 168, 189, 0.16);
+}

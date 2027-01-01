@@ -117,8 +117,24 @@ export default function Playground() {
         EditorView.theme({
           '&': { background: '#1a1a1a', color: '#f4ead5', height: '100%' },
           '.cm-content': { fontFamily: "'JetBrains Mono', monospace", fontSize: '14px' },
-          '.cm-gutters': { background: '#1a1a1a', color: '#6a737d', border: 'none' },
+          '.cm-gutters': {
+            background: '#1a1a1a',
+            color: '#f2a8bd',
+            border: 'none',
+            borderRight: '1px solid rgba(242, 168, 189, 0.28)',
+            boxShadow: '1px 0 8px rgba(242, 168, 189, 0.16)',
+          },
+          '.cm-lineNumbers .cm-gutterElement': {
+            color: '#f2a8bd',
+            textShadow: '0 0 8px rgba(242, 168, 189, 0.55)',
+            opacity: '0.85',
+            padding: '0 8px 0 10px',
+          },
           '.cm-activeLine': { background: 'transparent' },
+          '.cm-activeLineGutter': {
+            background: 'rgba(242, 168, 189, 0.12)',
+            color: '#ffe3ed',
+          },
           '.cm-selectionBackground': { background: '#3a3a3a' },
           '.cm-cursor': { borderLeftColor: '#f4ead5' },
           '.cm-focused .cm-selectionBackground': { background: '#3a3a3a' },

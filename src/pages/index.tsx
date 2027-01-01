@@ -76,11 +76,24 @@ export default function Home(): ReactNode {
                   </div>
                   <pre className={styles.code}>
                     <code>
-                      <span className={styles.tokKeyword}>fn</span> <span className={styles.tokFn}>main</span>() {'{\n'}
-                      {'    '}<span className={styles.tokKeyword}>let</span> name: <span className={styles.tokType}>string</span> = <span className={styles.tokString}>&quot;vyx&quot;</span>;{'\n'}
-                      {'    '}print(<span className={styles.tokString}>&quot;hello, &quot;</span> + name);{'\n'}
-                      {'}'}
-                      <span className={styles.cursor} />
+                      <span className={styles.codeLine}>
+                        <span className={styles.tokKeyword}>fn</span>{' '}
+                        <span className={styles.tokFn}>main</span>() {'{'}
+                      </span>
+                      <span className={styles.codeLine}>
+                        {'    '}
+                        <span className={styles.tokKeyword}>let</span> name:{' '}
+                        <span className={styles.tokType}>string</span> ={' '}
+                        <span className={styles.tokString}>&quot;vyx&quot;</span>;
+                      </span>
+                      <span className={styles.codeLine}>
+                        {'    '}print(
+                        <span className={styles.tokString}>&quot;hello, &quot;</span> + name);
+                      </span>
+                      <span className={styles.codeLine}>
+                        {'}'}
+                        <span className={styles.cursor} />
+                      </span>
                     </code>
                   </pre>
                   <div className={`${styles.windowBar} ${styles.windowBodyBar}`}>
