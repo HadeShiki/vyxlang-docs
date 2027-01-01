@@ -63,9 +63,63 @@ export default function Home(): ReactNode {
                   ))}
                 </dl>
               </div>
+
+              <div className={styles.heroVisual} aria-hidden="true">
+                <div className={`${styles.window} ${styles.heroWindow}`}>
+                  <div className={styles.windowBar}>
+                    <span className={styles.windowTitle}>( main.vyx )</span>
+                    <span className={styles.windowButtons}>
+                      <i />
+                      <i />
+                      <i className={styles.closeButton} />
+                    </span>
+                  </div>
+                  <pre className={styles.code}>
+                    <code>
+                      <span className={styles.tokKeyword}>fn</span> <span className={styles.tokFn}>main</span>() {'{\n'}
+                      {'    '}<span className={styles.tokKeyword}>let</span> name: <span className={styles.tokType}>string</span> = <span className={styles.tokString}>&quot;vyx&quot;</span>;{'\n'}
+                      {'    '}print(<span className={styles.tokString}>&quot;hello, &quot;</span> + name);{'\n'}
+                      {'}'}
+                      <span className={styles.cursor} />
+                    </code>
+                  </pre>
+                  <div className={`${styles.windowBar} ${styles.windowBodyBar}`}>
+                    <span className={styles.outputValue}>$ output</span>
+                    <span>hello, vyx</span>
+                  </div>
+                </div>
+                <div className={styles.heroBadges}>
+                  <span className={`${styles.heroBadge} ${styles.heroBadgeA}`}>static types</span>
+                  <span className={`${styles.heroBadge} ${styles.heroBadgeB}`}>bytecode vm</span>
+                  <span className={`${styles.heroBadge} ${styles.heroBadgeC}`}>llvm native</span>
+                </div>
+                <p className={styles.windowNote}>fig. 02 / run hello.vyx — compiler, VM and runtime are included.</p>
+              </div>
             </div>
           </div>
         </section>
+
+        <div className={styles.ticker} aria-hidden="true">
+          <div className={styles.tickerTrack}>
+            {[0, 1].map((copy) => (
+              <div className={styles.tickerGroup} key={copy}>
+                {[
+                  'STATIC TYPES',
+                  'BYTECODE VM',
+                  'LLVM BACKEND',
+                  'SELF-HOSTED COMPILER',
+                  'EMBEDDABLE RUNTIME',
+                  'PACKAGES INCLUDED',
+                ].map((item) => (
+                  <span className={styles.tickerItem} key={item}>
+                    {item}
+                    <span className={styles.tickerDot}>◆</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
 
         <section className={styles.features}>
           <div className="container">

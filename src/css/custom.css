@@ -822,3 +822,51 @@ button:focus-visible,
     transform: none;
   }
 }
+
+/* Reading progress bar at the very top (scroll-driven where supported) */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--vyx-pink), #f9a8d4);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  z-index: 300;
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  body::before {
+    animation: vyx-read-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes vyx-read-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Pink hard-edged scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ifm-scrollbar-background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--vyx-pink);
+  border: 2px solid var(--ifm-scrollbar-background);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vyx-pink);
+  filter: brightness(1.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+    display: none;
+  }
+}
