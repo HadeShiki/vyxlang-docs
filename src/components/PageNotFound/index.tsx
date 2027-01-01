@@ -2,6 +2,7 @@ import {useCallback} from 'react';
 import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import ErrorScreen from '@site/src/components/ErrorScreen';
+import { CheeringCat } from 'trazo-stickers';
 
 export default function PageNotFound(): ReactNode {
   const retry = useCallback(async () => {
@@ -19,6 +20,9 @@ export default function PageNotFound(): ReactNode {
 
   return (
     <Layout title="Page not found" description="This page is not here.">
+      <div style={{position: 'absolute', right: 2, top: 2, opacity: 0.8}} aria-hidden="true">
+        <CheeringCat size={80} color="#c2185b" rotate={-5} />
+      </div>
       <ErrorScreen
         code="404"
         title="page.exe is not responding"
