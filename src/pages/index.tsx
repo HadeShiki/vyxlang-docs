@@ -35,19 +35,13 @@ export default function Home(): ReactNode {
             <div className={styles.heroGrid}>
               <div className={styles.heroCopy}>
                 <Wave className={styles.waveTop} />
-                <Heading as="h1" className={styles.heroTitle}>
-                  A small language
-                  <br />
-                  that checks
-                  <br />
-                  your types.
-                </Heading>
-                <p className={styles.heroText}>
+                <Heading as="h1" className={`${styles.heroTitle} ${styles.heroTitleAnim}`}>A small language<br/>that checks your types.</Heading>
+                <p className={`${styles.heroText} ${styles.heroTextAnim}`}>
                   Vyx is made for embedding in applications and game engines.
                   Annotate what matters, keep inference where it works, and
                   compile to bytecode or native code.
                 </p>
-                <div className={styles.heroActions}>
+                <div className={`${styles.heroActions} ${styles.heroActionsAnim}`}>
                   <Link className="button button--lg button--primary" to="/docs/intro">
                     Read the docs
                   </Link>
