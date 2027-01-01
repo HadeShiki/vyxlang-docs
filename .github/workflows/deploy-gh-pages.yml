@@ -30,6 +30,8 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build Docusaurus
+        env:
+          VYX_PLAYGROUND_API: ${{ vars.VYX_PLAYGROUND_API }}
         run: bun run build
 
       - name: Upload Pages artifact

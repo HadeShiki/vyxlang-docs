@@ -8,9 +8,8 @@ import Playground from '@site/src/components/playground/Playground.jsx';
 # Playground
 
 :::note
-This is a **code editor sandbox** for Vyx source code.  
-Actual execution **requires the Vyx compiler installed locally** (`vyx run <file>`).  
-No code is sent to a server or compiled in the browser.
+This playground sends your code to the playground backend (`POST /api/run`). The backend runs `vyx run` with a 10 second limit and returns stdout, stderr, and the exit code.
+To run the backend locally, start it with `node server/index.mjs`.
 :::
 
 <Playground />
@@ -60,5 +59,4 @@ fn main() {
 ## Roadmap
 
 - **WASM build**: Compile the Vyx compiler to WebAssembly for true browser execution.
-- **Backend API**: Add a server-side endpoint for running code.
 - **Save / share**: Allow users to save and share playground links.

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState } from '@codemirror/state';
 import { StreamLanguage } from '@codemirror/language';
@@ -58,6 +59,8 @@ export default function Playground() {
   const [output, setOutput] = useState({ stdout: '', stderr: '', exitCode: null });
   const [isRunning, setIsRunning] = useState(false);
   const [selectedExample, setSelectedExample] = useState('Hello World');
+  const {siteConfig} = useDocusaurusContext();
+  const apiUrl = (siteConfig && siteConfig.customFields && siteConfig.customFields.playgroundApiUrl) || 'http://127.0.0.1:8787/api/run';
   const editorRef = useRef(null);
   const viewRef = useRef(null);
   const abortControllerRef = useRef(null);
@@ -108,10 +111,10 @@ export default function Playground() {
     // Abort controller for timeout
     const controller = new AbortController();
     abortControllerRef.current = controller;
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
 
     try {
-      const response = await fetch('/api/run', {
+      const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code }),
@@ -119,11 +122,18 @@ export default function Playground() {
       });
       clearTimeout(timeoutId);
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+      const text = await response.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error('Backend returned a non-JSON response (HTTP ' + response.status + '). Is the playground backend running?');
       }
 
-      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || ('HTTP ' + response.status));
+      }
+
       setOutput({
         stdout: data.stdout || '',
         stderr: data.stderr || '',
@@ -132,9 +142,10 @@ export default function Playground() {
     } catch (err) {
       clearTimeout(timeoutId);
       if (err.name === 'AbortError') {
-        setOutput({ stdout: '', stderr: 'Execution timed out (10s limit).', exitCode: 1 });
+        setOutput({ stdout: '', stderr: 'Execution timed out.', exitCode: 1 });
       } else {
-        setOutput({ stdout: '', stderr: `Error: ${err.message}`, exitCode: 1 });
+        const hint = err.name === 'TypeError' ? String.fromCharCode(10, 10) + 'Cannot reach the playground backend at ' + apiUrl + '. Start it with: node server/index.mjs' : '';
+        setOutput({ stdout: '', stderr: 'Error: ' + err.message + hint, exitCode: 1 });
       }
     } finally {
       setIsRunning(false);
@@ -164,7 +175,7 @@ export default function Playground() {
     <div style={{fontFamily: "'JetBrains Mono', monospace"}}>
       <h3>Vyx Playground</h3>
       <p style={{color: '#666', fontSize: '0.9em'}}>
-        Actual execution requires a backend API endpoint at POST /api/run. No code is sent to a server by default.
+        Code is sent to the playground backend at <code>{apiUrl}</code> and executed with the Vyx compiler (10 second limit).
       </p>
       <div style={{marginBottom: '8px', display: 'flex', gap: '8px', alignItems: 'center'}}>
         <label style={{fontSize: '14px', color: '#f4ead5'}}>Example:</label>
