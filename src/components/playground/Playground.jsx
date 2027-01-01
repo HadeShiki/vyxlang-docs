@@ -55,10 +55,29 @@ const highlightStyle = HighlightStyle.define([
   { tag: tags.operator, color: '#ff6b9d' },
 ]);
 
+const STORAGE_KEY = 'vyx-playground-code';
+
+function encodeShareCode(code) {
+  const bytes = new TextEncoder().encode(code);
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeShareCode(value) {
+  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
 export default function Playground() {
   const [output, setOutput] = useState({ stdout: '', stderr: '', exitCode: null });
   const [isRunning, setIsRunning] = useState(false);
   const [selectedExample, setSelectedExample] = useState('Hello World');
+  const [shareStatus, setShareStatus] = useState('');
   const {siteConfig} = useDocusaurusContext();
   const apiUrl = (siteConfig && siteConfig.customFields && siteConfig.customFields.playgroundApiUrl) || 'http://127.0.0.1:8787/api/run';
   const editorRef = useRef(null);
@@ -69,12 +88,32 @@ export default function Playground() {
   useEffect(() => {
     if (!editorRef.current) return;
 
+    let initialCode = EXAMPLES['Hello World'];
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const shared = params.get('code');
+      if (shared) {
+        const decoded = decodeShareCode(shared);
+        if (decoded) initialCode = decoded;
+      } else {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved !== null) initialCode = saved;
+      }
+    } catch {}
+
     const state = EditorState.create({
-      doc: EXAMPLES['Hello World'],
+      doc: initialCode,
       extensions: [
         basicSetup,
         vyxLanguage,
         syntaxHighlighting(highlightStyle),
+        EditorView.updateListener.of((update) => {
+          if (update.docChanged) {
+            try {
+              window.localStorage.setItem(STORAGE_KEY, update.state.doc.toString());
+            } catch {}
+          }
+        }),
         EditorView.theme({
           '&': { background: '#1a1a1a', color: '#f4ead5', height: '100%' },
           '.cm-content': { fontFamily: "'JetBrains Mono', monospace", fontSize: '14px' },
@@ -166,6 +205,9 @@ export default function Playground() {
         changes: { from: 0, to: viewRef.current.state.doc.length, insert: '' }
       });
     }
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {}
     setOutput({ stdout: '', stderr: '', exitCode: null });
   };
 
@@ -176,6 +218,21 @@ export default function Playground() {
         changes: { from: 0, to: viewRef.current.state.doc.length, insert: EXAMPLES[name] }
       });
     }
+  };
+
+  const handleShare = async () => {
+    if (!viewRef.current) return;
+    const code = viewRef.current.state.doc.toString();
+    const url = new URL(window.location.href);
+    url.searchParams.set('code', encodeShareCode(code));
+    window.history.replaceState(null, '', url.toString());
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      setShareStatus('Link copied');
+    } catch {
+      setShareStatus('Link is in the address bar');
+    }
+    setTimeout(() => setShareStatus(''), 2500);
   };
 
   const handleDownload = () => {
@@ -213,7 +270,9 @@ export default function Playground() {
             {isRunning ? 'Running...' : 'Run'}
           </button>
           <button className="vyx-playground__btn" onClick={handleClear}>Clear</button>
+          <button className="vyx-playground__btn" onClick={handleShare}>Share</button>
           <button className="vyx-playground__btn" onClick={handleDownload}>Download</button>
+          {shareStatus ? <span className="vyx-playground__status">{shareStatus}</span> : null}
         </div>
       </div>
       <div className="vyx-playground__split">
