@@ -15,16 +15,24 @@ function Wave({className}: {className?: string}) {
   );
 }
 
-function useHeroCatsRandomizer() {
+function useFixedCatPosition() {
   useEffect(() => {
     const container = document.getElementById('hero-cats');
     if (!container) return;
     const cats = Array.from(container.children) as HTMLElement[];
-    cats.forEach((cat) => {
-      const x = Math.random() * (window.innerWidth - 300);
-      const y = Math.random() * (window.innerHeight - 400);
-      cat.style.left = x + 'px';
-      cat.style.top = y + 'px';
+    // Fixed positions - evenly distributed across the hero section
+    const positions = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 200, y: 0 },
+      { x: 300, y: 0 },
+      { x: 200, y: 100 },
+      { x: 100, y: 100 },
+    ];
+    cats.forEach((cat, index) => {
+      const pos = positions[index] || { x: 0, y: 0 };
+      cat.style.left = pos.x + 'px';
+      cat.style.top = pos.y + 'px';
       cat.style.position = 'absolute';
       cat.style.opacity = '1';
     });
@@ -32,7 +40,7 @@ function useHeroCatsRandomizer() {
 }
 
 export default function Home(): ReactNode {
-  useHeroCatsRandomizer();
+  useFixedCatPosition();
   return (
     <Layout
       title="Vyx"
