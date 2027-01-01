@@ -20,15 +20,13 @@ function useHeroCatsRandomizer() {
     const container = document.getElementById('hero-cats');
     if (!container) return;
     const cats = Array.from(container.children) as HTMLElement[];
-    cats.forEach((cat, index) => {
-      const delay = index * 150;
-      setTimeout(() => {
-        const x = Math.random() * (window.innerWidth - 300);
-        const y = Math.random() * (window.innerHeight - 400);
-        cat.style.left = x + 'px';
-        cat.style.top = y + 'px';
-        cat.style.position = 'absolute';
-      }, delay);
+    cats.forEach((cat) => {
+      const x = Math.random() * (window.innerWidth - 300);
+      const y = Math.random() * (window.innerHeight - 400);
+      cat.style.left = x + 'px';
+      cat.style.top = y + 'px';
+      cat.style.position = 'absolute';
+      cat.style.opacity = '1';
     });
   }, []);
 }
