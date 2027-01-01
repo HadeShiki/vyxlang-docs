@@ -1101,7 +1101,22 @@ body::after {
   opacity: 1;
 }
 
-/* Playground editor gutter: plain pink line numbers */
+/* Playground editor gutter: theme-aware line numbers */
+:global([data-theme='dark']) .cm-editor .cm-lineNumbers .cm-gutterElement {
+  color: var(--pg-editor-gutter);
+  opacity: 0.85;
+}
+
+:global([data-theme='light']) .cm-editor .cm-lineNumbers .cm-gutterElement {
+  color: var(--pg-editor-gutter);
+  opacity: 0.9;
+}
+
+:global([data-theme='dark']) .cm-editor .cm-lineNumbers .cm-gutterElement {
+  color: var(--pg-editor-gutter);
+  opacity: 0.85;
+}
+
 .cm-editor .cm-lineNumbers .cm-gutterElement {
   color: var(--vyx-pink);
   opacity: 0.85;
