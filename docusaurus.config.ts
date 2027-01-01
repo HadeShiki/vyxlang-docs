@@ -3,6 +3,31 @@ import type * as Preset from '@docusaurus/preset-classic';
 import {darkPrismTheme, lightPrismTheme} from './src/prism/themes';
 import devTestPagesPlugin from './plugins/devTestPages';
 
+const playgroundApiUrl =
+  process.env.VYX_PLAYGROUND_API || 'https://vyx-playground-backend.onrender.com/api/run';
+
+let playgroundOrigin = '';
+try {
+  playgroundOrigin = new URL(playgroundApiUrl).origin;
+} catch {
+  playgroundOrigin = '';
+}
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data:",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "connect-src 'self'" + (playgroundOrigin ? ` ${playgroundOrigin}` : ''),
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+].join('; ');
+
 const config: Config = {
   title: 'Vyx',
   tagline: 'A statically typed, embeddable scripting language with a fast bytecode VM.',
@@ -19,7 +44,7 @@ const config: Config = {
   projectName: 'vyxlang-docs',
 
   customFields: {
-    playgroundApiUrl: process.env.VYX_PLAYGROUND_API || 'http://127.0.0.1:8787/api/run',
+    playgroundApiUrl,
   },
 
   onBrokenLinks: 'throw',
@@ -31,7 +56,27 @@ const config: Config = {
 
   plugins: [devTestPagesPlugin],
 
-  clientModules: [require.resolve('./src/clientModules/wrapTables.ts')],
+  clientModules: [
+    require.resolve('./src/clientModules/wrapTables.ts'),
+    require.resolve('./src/clientModules/security.ts'),
+  ],
+
+  headTags: [
+    {
+      tagName: 'meta',
+      attributes: {
+        'http-equiv': 'Content-Security-Policy',
+        content: contentSecurityPolicy,
+      },
+    },
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'referrer',
+        content: 'strict-origin-when-cross-origin',
+      },
+    },
+  ],
 
   themes: [
     [
