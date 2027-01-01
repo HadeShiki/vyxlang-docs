@@ -768,8 +768,6 @@
 
 @media (max-width: 560px) {
   .heroBadges { display: none; }
-  .heroCats { position: absolute; right: 2rem; top: 2rem; opacity: 0.9; display: flex; gap: 0.5rem; }
-  .heroCats > * { opacity: 0.8; }
   .heroWindow,
   .heroWindow:hover {
     transform: none;
@@ -1141,8 +1139,30 @@
   animation: vyx-grid-shift 20s linear infinite; 
 }
 
+.heroCats {
+  position: absolute;
+  right: 2rem;
+  top: 2rem;
+  opacity: 0.9;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  max-width: 300px;
+}
+
+.heroCats > * {
+  opacity: 0.8;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.heroCats > *:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .heroTitle, .heroText, .heroActions { animation: none; opacity: 1; }
   .code { animation: none; }
   .window::before { animation: none; }
+  .heroCats > * { transition: none; }
 }
