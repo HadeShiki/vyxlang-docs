@@ -15,7 +15,7 @@ const MAX_CONCURRENT = Number(process.env.MAX_CONCURRENT || 2);
 // Per-run resource limits, applied with ulimit before the compiler starts (POSIX only).
 const MAX_MEMORY_KB = Number(process.env.MAX_MEMORY_KB || 262144); // 256 MB address space
 const MAX_CPU_SECONDS = Number(process.env.MAX_CPU_SECONDS || 5);
-const MAX_PROCESSES = Number(process.env.MAX_PROCESSES || 64);
+const MAX_PROCESSES = Number(process.env.MAX_PROCESSES || 128);
 const MAX_FILE_KB = Number(process.env.MAX_FILE_KB || 1024);
 const MAX_OPEN_FILES = Number(process.env.MAX_OPEN_FILES || 64);
 
