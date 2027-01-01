@@ -1022,14 +1022,21 @@ body::after {
   content: counter(vyx-line);
   position: absolute;
   left: 0;
-  top: 0;
+  top: 1px;
+  bottom: 1px;
   width: 2.1rem;
-  text-align: right;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 0.35rem;
   color: var(--vyx-pink);
-  opacity: 0.82;
-  text-shadow: 0 0 8px rgba(242, 168, 189, 0.55);
-  border-right: 1px solid rgba(242, 168, 189, 0.28);
-  box-shadow: 1px 0 8px rgba(242, 168, 189, 0.18);
+  opacity: 0.86;
+  text-shadow: 0 0 8px rgba(242, 168, 189, 0.6);
+  border: 1px solid rgba(242, 168, 189, 0.42);
+  border-radius: 3px;
+  background: rgba(242, 168, 189, 0.06);
+  box-shadow: 0 0 8px rgba(242, 168, 189, 0.28), inset 0 0 8px rgba(242, 168, 189, 0.12);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -1037,17 +1044,26 @@ body::after {
 
 .theme-code-block pre .token-line:hover::before {
   opacity: 1;
+  border-color: rgba(242, 168, 189, 0.75);
+  box-shadow: 0 0 12px rgba(242, 168, 189, 0.5), inset 0 0 8px rgba(242, 168, 189, 0.18);
   text-shadow: 0 0 10px rgba(242, 168, 189, 0.9);
 }
 
-/* Playground editor gutter: glowing pink line numbers + separator */
+/* Playground editor gutter: glowing framed pink line numbers */
 .cm-editor .cm-lineNumbers .cm-gutterElement {
   color: var(--vyx-pink);
   text-shadow: 0 0 8px rgba(242, 168, 189, 0.55);
-  opacity: 0.85;
+  opacity: 0.88;
+  box-sizing: border-box;
+  border: 1px solid rgba(242, 168, 189, 0.32);
+  border-radius: 3px;
+  background: rgba(242, 168, 189, 0.06);
+  box-shadow: 0 0 6px rgba(242, 168, 189, 0.22), inset 0 0 6px rgba(242, 168, 189, 0.10);
+  margin: 0 4px;
 }
 
 .cm-editor .cm-gutters {
   border-right: 1px solid rgba(242, 168, 189, 0.28) !important;
   box-shadow: 1px 0 8px rgba(242, 168, 189, 0.16);
+  padding: 0 2px;
 }
