@@ -2,8 +2,7 @@ import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
-import { CheeringCat, HeartCat, FlowerCat, StackedCats, DaisyCat } from 'trazo-stickers';
-import {useEffect} from 'react';
+import { useEffect } from 'react';
 import {features, heroStats, quickstartCommands} from '@site/src/data/homepage';
 import styles from './index.module.css';
 
@@ -15,32 +14,7 @@ function Wave({className}: {className?: string}) {
   );
 }
 
-function useFixedCatPosition() {
-  useEffect(() => {
-    const container = document.getElementById('hero-cats');
-    if (!container) return;
-    const cats = Array.from(container.children) as HTMLElement[];
-    // Fixed positions - evenly distributed across the hero section
-    const positions = [
-      { x: 0, y: 0 },
-      { x: 100, y: 0 },
-      { x: 200, y: 0 },
-      { x: 300, y: 0 },
-      { x: 200, y: 100 },
-      { x: 100, y: 100 },
-    ];
-    cats.forEach((cat, index) => {
-      const pos = positions[index] || { x: 0, y: 0 };
-      cat.style.left = pos.x + 'px';
-      cat.style.top = pos.y + 'px';
-      cat.style.position = 'absolute';
-      cat.style.opacity = '1';
-    });
-  }, []);
-}
-
 export default function Home(): ReactNode {
-  useFixedCatPosition();
   return (
     <Layout
       title="Vyx"
@@ -126,14 +100,6 @@ export default function Home(): ReactNode {
                   <span className={`${styles.heroBadge} ${styles.heroBadgeA}`}>static types</span>
                   <span className={`${styles.heroBadge} ${styles.heroBadgeB}`}>bytecode vm</span>
                   <span className={`${styles.heroBadge} ${styles.heroBadgeC}`}>llvm native</span>
-                </div>
-                <div className={styles.heroCats} aria-hidden="true" id="hero-cats" data-randomize="true">
-                  <HeartCat size={100} color="#ef444c" rotate={-5} />
-                  <FlowerCat size={90} color="#f472b6" rotate={8} />
-                  <FlowerCat size={80} color="#a78bfa" rotate={-8} />
-                  <FlowerCat size={70} color="#fbbf24" rotate={5} />
-                  <StackedCats size={110} color="#34d399" rotate={-3} />
-                  <DaisyCat size={95} color="#f87171" rotate={2} />
                 </div>
                 <p className={styles.windowNote}>fig. 02 / run hello.vyx — compiler, VM and runtime are included.</p>
               </div>

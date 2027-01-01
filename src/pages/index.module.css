@@ -1139,28 +1139,8 @@
   animation: vyx-grid-shift 20s linear infinite; 
 }
 
-.heroCats {
-  position: absolute;
-  right: 0;
-  top: 0;
-  opacity: 0.9;
-  pointer-events: none;
-}
-
-.heroCats > * {
-  opacity: 0.8;
-  position: absolute;
-  transition: transform 0.3s ease, opacity 0.3s ease;
-}
-
-.heroCats > *:hover {
-  opacity: 1;
-  transform: scale(1.1);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .heroTitle, .heroText, .heroActions { animation: none; opacity: 1; }
   .code { animation: none; }
   .window::before { animation: none; }
-  .heroCats > * { transition: none; }
 }
