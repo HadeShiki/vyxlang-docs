@@ -31,6 +31,8 @@ const config: Config = {
 
   plugins: [devTestPagesPlugin],
 
+  clientModules: [require.resolve('./src/clientModules/wrapTables.ts')],
+
   themes: [
     [
       '@easyops-cn/docusaurus-search-local',

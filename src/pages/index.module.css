@@ -721,6 +721,11 @@
 
 @media (max-width: 560px) {
   .heroBadges { display: none; }
+  .heroWindow,
+  .heroWindow:hover {
+    transform: none;
+    transition: none;
+  }
   .tickerItem { font-size: 0.68rem; letter-spacing: 0.1em; }
 }
 

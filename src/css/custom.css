@@ -870,3 +870,14 @@ body::before {
     display: none;
   }
 }
+
+/* Horizontally scrollable table wrapper for narrow screens */
+.vyx-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 1rem;
+}
+.vyx-table-scroll table {
+  margin-bottom: 0;
+}
