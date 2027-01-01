@@ -11,6 +11,34 @@ const RUN_TIMEOUT_MS = Math.min(Number(process.env.RUN_TIMEOUT_MS || 10000), 600
 const MAX_CODE_BYTES = Number(process.env.MAX_CODE_BYTES || 65536);
 const MAX_OUTPUT_BYTES = Number(process.env.MAX_OUTPUT_BYTES || 131072);
 const MAX_CONCURRENT = Number(process.env.MAX_CONCURRENT || 2);
+
+// Per-run resource limits, applied with ulimit before the compiler starts (POSIX only).
+const MAX_MEMORY_KB = Number(process.env.MAX_MEMORY_KB || 262144); // 256 MB address space
+const MAX_CPU_SECONDS = Number(process.env.MAX_CPU_SECONDS || 5);
+const MAX_PROCESSES = Number(process.env.MAX_PROCESSES || 64);
+const MAX_FILE_KB = Number(process.env.MAX_FILE_KB || 1024);
+const MAX_OPEN_FILES = Number(process.env.MAX_OPEN_FILES || 64);
+
+// Vyx can load native libraries (`extern lib`), read/write files and import other
+// files. Those features are disabled for the public playground. The container's Vyx
+// compiler is also patched to refuse them at runtime; this check gives a clear error.
+const FORBIDDEN_INPUT = [
+  { pattern: /\bextern\b/, feature: 'extern lib (native/FFI calls)' },
+  { pattern: /\bimport\b/, feature: 'import (reading other files)' },
+  {
+    pattern:
+      /\b(?:readFile|writeFile|fs_read_file|fs_write_file|fs_exists|fs_list_dir|fs_remove|pack_standalone|gfx_save_bmp)\b/,
+    feature: 'file access',
+  },
+];
+
+function findForbiddenFeature(code) {
+  for (const rule of FORBIDDEN_INPUT) {
+    if (rule.pattern.test(code)) return rule.feature;
+  }
+  return null;
+}
+
 const ALLOWED_ORIGINS = (
   process.env.ALLOWED_ORIGINS ||
   'https://hadeshiki.github.io,http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001'
@@ -74,12 +102,50 @@ function readBody(req) {
 }
 
 function killTree(child) {
-  if (child.exitCode !== null || child.killed) return;
+  if (child.exitCode !== null || child.signalCode !== null) return;
   if (process.platform === 'win32') {
     spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
   } else {
-    child.kill('SIGKILL');
+    try {
+      process.kill(-child.pid, 'SIGKILL');
+    } catch {}
+    try {
+      child.kill('SIGKILL');
+    } catch {}
   }
+}
+
+// Runs the compiler through /bin/bash so ulimit (including -u) applies to the process tree.
+// The process group is killed on timeout or output overflow.
+function spawnVyx(file, dir) {
+  if (process.platform === 'win32') {
+    return spawn(VYX_BIN, ['run', file], {
+      cwd: dir,
+      env: process.env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
+  }
+  const limits = [
+    `ulimit -v ${MAX_MEMORY_KB}`,
+    `ulimit -t ${MAX_CPU_SECONDS}`,
+    `ulimit -u ${MAX_PROCESSES}`,
+    `ulimit -f ${MAX_FILE_KB}`,
+    `ulimit -n ${MAX_OPEN_FILES}`,
+    'ulimit -c 0',
+  ].join(' || exit 126; ');
+  return spawn('/bin/bash', ['-c', `${limits} || exit 126; exec "$0" run "$1"`, VYX_BIN, file], {
+    cwd: dir,
+    // Minimal environment: do not expose server secrets to user code.
+    env: {
+      PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin',
+      HOME: dir,
+      TMPDIR: dir,
+      LANG: 'C.UTF-8',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+    detached: true,
+  });
 }
 
 async function runVyx(code) {
@@ -89,15 +155,12 @@ async function runVyx(code) {
     const file = path.join(dir, 'main.vyx');
     await writeFile(file, code, 'utf8');
 
-    const child = spawn(VYX_BIN, ['run', file], {
-      cwd: dir,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      windowsHide: true,
-    });
+    const child = spawnVyx(file, dir);
 
     let stdout = '';
     let stderr = '';
     let timedOut = false;
+    let outputLimitHit = false;
     let finished = false;
     let timer;
 
@@ -123,9 +186,17 @@ async function runVyx(code) {
 
       child.stdout.on('data', (chunk) => {
         stdout = append(stdout, chunk);
+        if (stdout.length >= MAX_OUTPUT_BYTES && !outputLimitHit) {
+          outputLimitHit = true;
+          killTree(child);
+        }
       });
       child.stderr.on('data', (chunk) => {
         stderr = append(stderr, chunk);
+        if (stderr.length >= MAX_OUTPUT_BYTES && !outputLimitHit) {
+          outputLimitHit = true;
+          killTree(child);
+        }
       });
 
       timer = setTimeout(() => {
@@ -142,14 +213,26 @@ async function runVyx(code) {
       });
 
       child.on('close', (code, signal) => {
+        let exitCode = code ?? (signal ? 1 : 0);
+        const notes = [];
         if (timedOut) {
-          stderr += (stderr ? '\n' : '') + `Execution timed out after ${RUN_TIMEOUT_MS / 1000}s.`;
+          notes.push(`Execution timed out after ${RUN_TIMEOUT_MS / 1000}s.`);
+          exitCode = 124;
         }
-        finish({
-          stdout,
-          stderr,
-          exitCode: timedOut ? 124 : (code ?? (signal ? 1 : 0)),
-        });
+        if (outputLimitHit) {
+          notes.push(`Output limit exceeded (${MAX_OUTPUT_BYTES} bytes).`);
+          if (exitCode === 0) exitCode = 1;
+        }
+        if (signal === 'SIGXCPU') {
+          notes.push(`CPU time limit exceeded (${MAX_CPU_SECONDS}s).`);
+          if (exitCode === 0) exitCode = 1;
+        }
+        if (signal === 'SIGXFSZ') {
+          notes.push(`File size limit exceeded (${MAX_FILE_KB} KB).`);
+          if (exitCode === 0) exitCode = 1;
+        }
+        if (notes.length) stderr += (stderr ? '\n' : '') + notes.join('\n');
+        finish({ stdout, stderr, exitCode });
       });
     });
   } catch (err) {
@@ -173,7 +256,24 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'GET' && url.pathname === '/health') {
-    sendJson(res, 200, { ok: true, service: 'vyx-playground-backend', timeoutMs: RUN_TIMEOUT_MS }, origin);
+    sendJson(
+      res,
+      200,
+      {
+        ok: true,
+        service: 'vyx-playground-backend',
+        timeoutMs: RUN_TIMEOUT_MS,
+        limits: {
+          maxCodeBytes: MAX_CODE_BYTES,
+          maxOutputBytes: MAX_OUTPUT_BYTES,
+          maxConcurrent: MAX_CONCURRENT,
+          maxMemoryKb: MAX_MEMORY_KB,
+          maxCpuSeconds: MAX_CPU_SECONDS,
+          maxProcesses: MAX_PROCESSES,
+        },
+      },
+      origin
+    );
     return;
   }
 
@@ -210,6 +310,16 @@ const server = http.createServer(async (req, res) => {
   }
   if (Buffer.byteLength(code, 'utf8') > MAX_CODE_BYTES) {
     sendJson(res, 413, { error: `Code is too large. Limit is ${MAX_CODE_BYTES} bytes.` }, origin);
+    return;
+  }
+  if (code.includes('\0')) {
+    sendJson(res, 400, { error: 'Code must not contain NUL bytes.' }, origin);
+    return;
+  }
+
+  const forbidden = findForbiddenFeature(code);
+  if (forbidden) {
+    sendJson(res, 400, { error: `Disabled in the public playground: ${forbidden}.` }, origin);
     return;
   }
 
