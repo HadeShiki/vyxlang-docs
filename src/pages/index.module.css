@@ -456,6 +456,14 @@
 }
 
 @media (max-width: 560px) {
+  .heroActions :global(.button),
+  .quickstartCopy :global(.button) {
+    white-space: normal;
+    height: auto;
+    max-width: 100%;
+    text-align: center;
+  }
+
   .heroStats {
     gap: 1.25rem;
   }
