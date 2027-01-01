@@ -1020,6 +1020,31 @@
   opacity: 1;
 }
 
+/* Code line number reveal animation */
+@keyframes vyx-line-number-reveal {
+  0% { opacity: 0; transform: translateX(1rem); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+.codeLine {
+  animation: vyx-line-number-reveal 0.5s ease-out forwards;
+}
+
+.codeLine:first-child {
+  animation-delay: 0.1s;
+}
+
+.codeLine:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.codeLine:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codeLine { animation: none; }
+}
 /* ===== Light theme ===== */
 :global([data-theme='light']) .page {
   --ink: #f4ead5;
