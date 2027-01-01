@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import { CheeringCat, HeartCat, FlowerCat, StackedCats, DaisyCat } from 'trazo-stickers';
+import {useEffect, useState} from 'react';
 import {features, heroStats, quickstartCommands} from '@site/src/data/homepage';
 import styles from './index.module.css';
 
@@ -14,7 +15,26 @@ function Wave({className}: {className?: string}) {
   );
 }
 
+function useHeroCatsRandomizer() {
+  useEffect(() => {
+    const container = document.getElementById('hero-cats');
+    if (!container) return;
+    const cats = container.querySelectorAll('*>') as NodeListOf<HTMLElement>;
+    cats.forEach((cat, index) => {
+      const delay = index * 150;
+      setTimeout(() => {
+        const x = Math.random() * (window.innerWidth - 300);
+        const y = Math.random() * (window.innerHeight - 400);
+        cat.style.left = x + 'px';
+        cat.style.top = y + 'px';
+        cat.style.position = 'absolute';
+      }, delay);
+    });
+  }, []);
+}
+
 export default function Home(): ReactNode {
+  useHeroCatsRandomizer();
   return (
     <Layout
       title="Vyx"
@@ -101,7 +121,7 @@ export default function Home(): ReactNode {
                   <span className={`${styles.heroBadge} ${styles.heroBadgeB}`}>bytecode vm</span>
                   <span className={`${styles.heroBadge} ${styles.heroBadgeC}`}>llvm native</span>
                 </div>
-                <div className={styles.heroCats} aria-hidden="true">
+                <div className={styles.heroCats} aria-hidden="true" id="hero-cats" data-randomize="true">
                   <HeartCat size={100} color="#ef444c" rotate={-5} />
                   <FlowerCat size={90} color="#f472b6" rotate={8} />
                   <FlowerCat size={80} color="#a78bfa" rotate={-8} />
