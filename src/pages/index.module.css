@@ -958,21 +958,14 @@
   content: counter(vyx-hero-line);
   position: absolute;
   left: 0;
-  top: 1px;
-  bottom: 1px;
+  top: 0;
   width: 1.9rem;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 0.32rem;
+  text-align: right;
   color: var(--pink);
-  opacity: 0.86;
-  text-shadow: 0 0 8px rgba(242, 168, 189, 0.6);
-  border: 1px solid rgba(242, 168, 189, 0.42);
-  border-radius: 3px;
-  background: rgba(242, 168, 189, 0.06);
-  box-shadow: 0 0 8px rgba(242, 168, 189, 0.28), inset 0 0 8px rgba(242, 168, 189, 0.12);
+  opacity: 0.82;
+  text-shadow: 0 0 8px rgba(242, 168, 189, 0.55);
+  border-right: 1px solid rgba(242, 168, 189, 0.28);
+  box-shadow: 1px 0 8px rgba(242, 168, 189, 0.18);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -980,7 +973,5 @@
 
 .codeLine:hover::before {
   opacity: 1;
-  border-color: rgba(242, 168, 189, 0.75);
-  box-shadow: 0 0 12px rgba(242, 168, 189, 0.5), inset 0 0 8px rgba(242, 168, 189, 0.18);
   text-shadow: 0 0 10px rgba(242, 168, 189, 0.9);
 }
