@@ -1027,9 +1027,6 @@ body::after {
   text-align: right;
   color: var(--vyx-pink);
   opacity: 0.82;
-  text-shadow: 0 0 8px rgba(242, 168, 189, 0.55);
-  border-right: 1px solid rgba(242, 168, 189, 0.28);
-  box-shadow: 1px 0 8px rgba(242, 168, 189, 0.18);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -1037,17 +1034,10 @@ body::after {
 
 .theme-code-block pre .token-line:hover::before {
   opacity: 1;
-  text-shadow: 0 0 10px rgba(242, 168, 189, 0.9);
 }
 
-/* Playground editor gutter: glowing pink line numbers + separator */
+/* Playground editor gutter: plain pink line numbers */
 .cm-editor .cm-lineNumbers .cm-gutterElement {
   color: var(--vyx-pink);
-  text-shadow: 0 0 8px rgba(242, 168, 189, 0.55);
   opacity: 0.85;
-}
-
-.cm-editor .cm-gutters {
-  border-right: 1px solid rgba(242, 168, 189, 0.28) !important;
-  box-shadow: 1px 0 8px rgba(242, 168, 189, 0.16);
 }

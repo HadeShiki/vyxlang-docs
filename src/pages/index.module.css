@@ -963,9 +963,6 @@
   text-align: right;
   color: var(--pink);
   opacity: 0.82;
-  text-shadow: 0 0 8px rgba(242, 168, 189, 0.55);
-  border-right: 1px solid rgba(242, 168, 189, 0.28);
-  box-shadow: 1px 0 8px rgba(242, 168, 189, 0.18);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -973,5 +970,4 @@
 
 .codeLine:hover::before {
   opacity: 1;
-  text-shadow: 0 0 10px rgba(242, 168, 189, 0.9);
 }
