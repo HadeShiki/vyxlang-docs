@@ -19,7 +19,7 @@ function useHeroCatsRandomizer() {
   useEffect(() => {
     const container = document.getElementById('hero-cats');
     if (!container) return;
-    const cats = container.querySelectorAll('*>') as NodeListOf<HTMLElement>;
+    const cats = Array.from(container.children) as HTMLElement[];
     cats.forEach((cat, index) => {
       const delay = index * 150;
       setTimeout(() => {
