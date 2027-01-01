@@ -30,7 +30,8 @@
     "codemirror": "^6.0.2",
     "prism-react-renderer": "^2.3.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "trazo-stickers": "^0.8.0"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.10.2",

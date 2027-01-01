@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import { CheeringCat } from 'trazo-stickers';
 import {features, heroStats, quickstartCommands} from '@site/src/data/homepage';
 import styles from './index.module.css';
 
@@ -105,6 +106,9 @@ export default function Home(): ReactNode {
                   <span className={`${styles.heroBadge} ${styles.heroBadgeA}`}>static types</span>
                   <span className={`${styles.heroBadge} ${styles.heroBadgeB}`}>bytecode vm</span>
                   <span className={`${styles.heroBadge} ${styles.heroBadgeC}`}>llvm native</span>
+                </div>
+                <div className={styles.heroCat} aria-hidden="true">
+                  <CheeringCat size={120} color="var(--pink)" rotate={-8} />
                 </div>
                 <p className={styles.windowNote}>fig. 02 / run hello.vyx — compiler, VM and runtime are included.</p>
               </div>
