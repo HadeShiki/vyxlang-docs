@@ -228,6 +228,33 @@ h4 {
   color: var(--vyx-pink);
 }
 
+/* Navbar link animations */
+.navbar__link {
+  position: relative;
+  overflow: hidden;
+}
+
+.navbar__link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--vyx-pink);
+  transition: width 0.3s ease;
+}
+
+.navbar__link:hover::after {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar__link::after {
+    display: none;
+  }
+}
+
 .navbar__logo {
   box-sizing: border-box;
   width: 2.15rem;
