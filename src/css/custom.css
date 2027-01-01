@@ -521,3 +521,304 @@ code {
 }
 
 .vyx-playground__status { font-size: 12px; color: #67e08a; }
+
+/* ===== Hover & click animations ===== */
+:root {
+  --vyx-motion-fast: 140ms;
+  --vyx-motion-med: 220ms;
+  --vyx-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Buttons: hover lifts into the shadow, click presses down */
+.button {
+  transition: transform var(--vyx-motion-fast) var(--vyx-motion-ease),
+    box-shadow var(--vyx-motion-fast) var(--vyx-motion-ease),
+    background-color var(--vyx-motion-fast) ease,
+    color var(--vyx-motion-fast) ease,
+    border-color var(--vyx-motion-fast) ease;
+}
+.button:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--vyx-pink);
+}
+.button:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--vyx-pink);
+  transition-duration: 60ms;
+}
+
+/* Navbar links: underline grows in, click nudges */
+.navbar__link {
+  position: relative;
+  display: inline-block;
+  transition: color var(--vyx-motion-fast) ease, transform 90ms var(--vyx-motion-ease);
+}
+.navbar__link::after {
+  content: '';
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  bottom: -2px;
+  height: 2px;
+  background: var(--vyx-pink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--vyx-motion-med) var(--vyx-motion-ease);
+}
+.navbar__link:hover::after,
+.navbar__link--active::after {
+  transform: scaleX(1);
+}
+.navbar__link:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* Logo tilts on hover, presses on click */
+.navbar__logo {
+  transition: transform var(--vyx-motion-med) var(--vyx-motion-ease),
+    box-shadow var(--vyx-motion-med) var(--vyx-motion-ease);
+}
+.navbar__brand:hover .navbar__logo {
+  transform: rotate(-4deg) translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--vyx-pink);
+}
+.navbar__brand:active .navbar__logo {
+  transform: rotate(0deg) translate(2px, 2px);
+  box-shadow: 0 0 0 var(--vyx-pink);
+}
+
+/* Sidebar links slide right on hover, press on click */
+.menu__link,
+.menu__list-item-collapsible > a {
+  transition: background-color var(--vyx-motion-fast) ease,
+    color var(--vyx-motion-fast) ease,
+    transform var(--vyx-motion-fast) var(--vyx-motion-ease),
+    box-shadow var(--vyx-motion-fast) ease;
+}
+.menu__link:hover {
+  transform: translateX(3px);
+}
+.menu__link:active {
+  transform: translateX(1px) scale(0.985);
+  transition-duration: 60ms;
+}
+.menu__link--active:hover {
+  transform: translateX(2px);
+}
+
+/* Footer links: small slide + color */
+.footer__link-item {
+  display: inline-block;
+  transition: color var(--vyx-motion-fast) ease, transform var(--vyx-motion-fast) var(--vyx-motion-ease);
+}
+.footer__link-item:hover {
+  transform: translateX(3px);
+}
+.footer__link-item:active {
+  transform: translateX(1px) scale(0.97);
+}
+
+/* Table of contents */
+.table-of-contents__link {
+  display: inline-block;
+  transition: color var(--vyx-motion-fast) ease, transform var(--vyx-motion-fast) var(--vyx-motion-ease);
+}
+.table-of-contents__link:hover {
+  transform: translateX(3px);
+  color: var(--vyx-pink);
+}
+.table-of-contents__link:active {
+  transform: translateX(1px);
+}
+
+/* Prev / next page cards lift and press */
+.pagination-nav__link {
+  transition: transform var(--vyx-motion-med) var(--vyx-motion-ease),
+    box-shadow var(--vyx-motion-med) var(--vyx-motion-ease),
+    border-color var(--vyx-motion-fast) ease;
+}
+.pagination-nav__link:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 4px 4px 0 var(--vyx-pink);
+}
+.pagination-nav__link:active {
+  transform: translate(-1px, -1px);
+  box-shadow: 1px 1px 0 var(--vyx-pink);
+  transition-duration: 60ms;
+}
+
+/* Code blocks and copy button */
+.theme-code-block {
+  transition: transform var(--vyx-motion-med) var(--vyx-motion-ease),
+    box-shadow var(--vyx-motion-med) var(--vyx-motion-ease);
+}
+.theme-code-block:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--vyx-pink);
+}
+.theme-code-block .copyButton,
+.theme-code-block button[class*='copyButton'] {
+  transition: transform var(--vyx-motion-fast) var(--vyx-motion-ease),
+    background-color var(--vyx-motion-fast) ease, color var(--vyx-motion-fast) ease;
+}
+.theme-code-block .copyButton:hover,
+.theme-code-block button[class*='copyButton']:hover {
+  transform: scale(1.08);
+  background: var(--vyx-pink);
+  color: #0f0f11;
+}
+.theme-code-block .copyButton:active,
+.theme-code-block button[class*='copyButton']:active {
+  transform: scale(0.94);
+}
+
+/* Admonitions and alerts */
+.theme-admonition,
+.alert {
+  transition: transform var(--vyx-motion-med) var(--vyx-motion-ease),
+    box-shadow var(--vyx-motion-med) var(--vyx-motion-ease);
+}
+.theme-admonition:hover,
+.alert:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--vyx-pink);
+}
+
+/* Search trigger in the navbar */
+.navbar__search,
+.DocSearch-Button {
+  transition: transform var(--vyx-motion-fast) var(--vyx-motion-ease),
+    box-shadow var(--vyx-motion-fast) var(--vyx-motion-ease),
+    border-color var(--vyx-motion-fast) ease;
+}
+.navbar__search:hover,
+.DocSearch-Button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--vyx-pink);
+}
+.navbar__search:active,
+.DocSearch-Button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--vyx-pink);
+}
+
+/* Breadcrumbs, edit link, sidebar caret, inline links */
+.breadcrumbs__link,
+.theme-edit-this-page {
+  transition: color var(--vyx-motion-fast) ease, transform var(--vyx-motion-fast) var(--vyx-motion-ease);
+}
+.breadcrumbs__link:hover,
+.theme-edit-this-page:hover {
+  color: var(--vyx-pink);
+  transform: translateX(2px);
+}
+.menu__caret {
+  transition: transform var(--vyx-motion-med) var(--vyx-motion-ease);
+}
+.menu__list-item-collapsible:hover .menu__caret {
+  transform: translateX(2px);
+}
+.theme-doc-markdown a:not(.button) {
+  transition: color var(--vyx-motion-fast) ease;
+  text-decoration-color: var(--vyx-line);
+}
+.theme-doc-markdown a:not(.button):hover {
+  color: var(--vyx-pink);
+  text-decoration-color: var(--vyx-pink);
+}
+
+/* Playground controls */
+.vyx-playground__btn {
+  transition: transform var(--vyx-motion-fast) var(--vyx-motion-ease),
+    border-color var(--vyx-motion-fast) ease,
+    background-color var(--vyx-motion-fast) ease,
+    color var(--vyx-motion-fast) ease,
+    box-shadow var(--vyx-motion-fast) ease;
+}
+.vyx-playground__btn:hover {
+  transform: translateY(-2px);
+  border-color: #ff6b9d;
+  box-shadow: 0 3px 0 rgba(255, 107, 157, 0.45);
+}
+.vyx-playground__btn:active {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: none;
+  transition-duration: 60ms;
+}
+.vyx-playground__btn--run:hover {
+  background: #ff85ae;
+  box-shadow: 0 3px 0 rgba(255, 107, 157, 0.55);
+}
+.vyx-playground__btn:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+.vyx-playground__select {
+  transition: border-color var(--vyx-motion-fast) ease, transform var(--vyx-motion-fast) var(--vyx-motion-ease);
+}
+.vyx-playground__select:hover {
+  border-color: #ff6b9d;
+}
+.vyx-playground__select:active {
+  transform: scale(0.98);
+}
+.vyx-playground__badge {
+  animation: vyx-pop var(--vyx-motion-med) var(--vyx-motion-ease);
+}
+.vyx-playground__status {
+  animation: vyx-fade-in var(--vyx-motion-med) ease;
+}
+@keyframes vyx-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes vyx-fade-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Focus rings and reduced-motion fallback */
+a:focus-visible,
+button:focus-visible,
+.button:focus-visible,
+.menu__link:focus-visible,
+.vyx-playground__btn:focus-visible,
+.vyx-playground__select:focus-visible {
+  outline: 2px solid var(--vyx-pink);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .theme-code-block:hover,
+  .pagination-nav__link:hover,
+  .theme-admonition:hover,
+  .alert:hover,
+  .button:hover,
+  .button:active,
+  .navbar__search:hover,
+  .navbar__search:active,
+  .navbar__link:active,
+  .navbar__brand:hover .navbar__logo,
+  .navbar__brand:active .navbar__logo,
+  .menu__link:hover,
+  .menu__link:active,
+  .menu__link--active:hover,
+  .footer__link-item:hover,
+  .footer__link-item:active,
+  .table-of-contents__link:hover,
+  .table-of-contents__link:active,
+  .breadcrumbs__link:hover,
+  .theme-edit-this-page:hover,
+  .vyx-playground__btn:hover,
+  .vyx-playground__btn:active,
+  .vyx-playground__select:active {
+    transform: none;
+  }
+}
