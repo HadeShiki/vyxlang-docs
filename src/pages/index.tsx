@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
-import { CheeringCat, HeartCat, FlowerCat, FlowerCat, FlowerCat, StackedCats, DaisyCat } from 'trazo-stickers';
+import { CheeringCat, HeartCat, FlowerCat, StackedCats, DaisyCat } from 'trazo-stickers';
 import {features, heroStats, quickstartCommands} from '@site/src/data/homepage';
 import styles from './index.module.css';
 
