@@ -739,3 +739,205 @@
     transition: none;
   }
 }
+
+/* ===== Premium polish: ambient bg, glow, sheen ===== */
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+/* Slow-moving pink/cream aurora + fine dot grid behind all homepage content */
+.page::before {
+  content: '';
+  position: fixed;
+  inset: -36px;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(760px 540px at 12% 6%, rgba(242, 168, 189, 0.14), transparent 65%),
+    radial-gradient(680px 520px at 88% 30%, rgba(244, 234, 213, 0.07), transparent 62%),
+    radial-gradient(560px 460px at 55% 92%, rgba(242, 168, 189, 0.08), transparent 66%),
+    radial-gradient(circle at 1px 1px, rgba(244, 234, 213, 0.10) 1px, transparent 1.5px);
+  background-size: auto, auto, auto, 32px 32px;
+  opacity: 1;
+}
+
+/* Fine film grain texture for a premium finish */
+.page::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.page > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page::before {
+    animation: vyx-page-aurora 26s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes vyx-page-aurora {
+  from { transform: translate3d(0, 0, 0) scale(1.01); opacity: 0.95; }
+  to { transform: translate3d(-16px, 12px, 0) scale(1.05); opacity: 0.78; }
+}
+
+/* Hero / mark titles: slow pale-pink sheen over cream (keeps original color feel) */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .heroTitle,
+  .markTitle {
+    background-image: linear-gradient(
+      100deg,
+      var(--cream) 0%,
+      var(--cream) 38%,
+      #ffe3ed 50%,
+      var(--cream) 62%,
+      var(--cream) 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .heroTitle,
+    .markTitle {
+      animation: vyx-title-sheen 10s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes vyx-title-sheen {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+
+/* Soft pink backlight behind the hero code window */
+.heroVisual {
+  isolation: isolate;
+}
+
+.heroVisual::before {
+  content: '';
+  position: absolute;
+  inset: 12% -5% -8% 8%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 55% 50%,
+    rgba(242, 168, 189, 0.30),
+    rgba(242, 168, 189, 0.08) 45%,
+    transparent 70%
+  );
+  filter: blur(22px);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroVisual::before {
+    animation: vyx-hero-glow 7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes vyx-hero-glow {
+  from { opacity: 0.65; scale: 0.95; }
+  to { opacity: 1; scale: 1.06; }
+}
+
+/* Feature cards: light sheen sweeps across on hover */
+.feature {
+  position: relative;
+  overflow: hidden;
+}
+
+.feature::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(244, 234, 213, 0.10) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.feature:hover::after {
+  transform: translateX(120%);
+}
+
+/* Ticker: slow glossy highlight sweep */
+.ticker::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-130%) skewX(-12deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticker::after {
+    animation: vyx-ticker-shine 7.5s ease-in-out infinite;
+  }
+}
+
+@keyframes vyx-ticker-shine {
+  0%, 55% { transform: translateX(-130%) skewX(-12deg); }
+  100% { transform: translateX(360%) skewX(-12deg); }
+}
+
+/* Mark section: gentle pulsing pink halo behind the closing headline */
+.mark {
+  position: relative;
+  overflow: hidden;
+}
+
+.mark::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(760px, 92vw);
+  height: 320px;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, rgba(242, 168, 189, 0.18), transparent 68%);
+  opacity: 0.8;
+}
+
+.mark > :global(.container) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark::before {
+    animation: vyx-mark-glow 8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes vyx-mark-glow {
+  from { opacity: 0.6; scale: 0.94; }
+  to { opacity: 1; scale: 1.06; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature::after {
+    transition: none;
+  }
+}

@@ -881,3 +881,123 @@ body::before {
 .vyx-table-scroll table {
   margin-bottom: 0;
 }
+
+/* ===== Premium ambient background & micro-interactions ===== */
+:root {
+  --vyx-bg-glow-1: rgba(219, 39, 119, 0.10);
+  --vyx-bg-glow-2: rgba(194, 24, 91, 0.06);
+  --vyx-bg-dot: rgba(11, 11, 13, 0.10);
+  --vyx-sheen: rgba(255, 255, 255, 0.32);
+}
+[data-theme='dark'] {
+  --vyx-bg-glow-1: rgba(242, 168, 189, 0.11);
+  --vyx-bg-glow-2: rgba(244, 234, 213, 0.055);
+  --vyx-bg-dot: rgba(244, 234, 213, 0.09);
+  --vyx-sheen: rgba(255, 255, 255, 0.16);
+}
+
+/* Fixed ambient layer: soft pink/cream glows + fine dot grid behind docs content */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(900px 600px at 8% 0%, var(--vyx-bg-glow-1), transparent 62%),
+    radial-gradient(820px 620px at 92% 24%, var(--vyx-bg-glow-2), transparent 60%),
+    radial-gradient(circle at 1px 1px, var(--vyx-bg-dot) 1px, transparent 1.5px);
+  background-size: auto, auto, 28px 28px;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::after {
+    animation: vyx-doc-aurora 24s ease-in-out infinite alternate;
+  }
+}
+@keyframes vyx-doc-aurora {
+  from { transform: translate3d(0, 0, 0) scale(1.01); opacity: 0.95; }
+  to { transform: translate3d(-14px, 10px, 0) scale(1.05); opacity: 0.8; }
+}
+
+/* Docs headings: pink accent underline sweeps in on hover */
+.theme-doc-markdown h2 {
+  position: relative;
+}
+.theme-doc-markdown h2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--vyx-pink), transparent 78%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.theme-doc-markdown h2:hover::after {
+  transform: scaleX(1);
+}
+
+/* Toolbar / primary buttons: light sheen sweeps across on hover */
+.button {
+  position: relative;
+  overflow: hidden;
+}
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, var(--vyx-sheen) 50%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.button:hover::before {
+  transform: translateX(130%);
+}
+
+/* Navbar gains depth as the page scrolls (scroll-driven, progressive enhancement) */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .navbar {
+      animation: vyx-nav-elevate linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 140px;
+    }
+  }
+}
+@keyframes vyx-nav-elevate {
+  from { box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+  to { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.32); }
+}
+
+/* Code blocks get a soft inner highlight when hovered */
+.theme-code-block {
+  position: relative;
+}
+.theme-code-block::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 34%);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+.theme-code-block:hover::after {
+  opacity: 1;
+}
+
+/* Reduced motion: keep static ambient glows, drop decorative sweeps */
+@media (prefers-reduced-motion: reduce) {
+  .button::before,
+  .theme-code-block::after {
+    transition: none;
+  }
+  .theme-doc-markdown h2::after {
+    transition: none;
+  }
+}
